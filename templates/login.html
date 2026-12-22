@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Kirish{% endblock %}
+{% block body %}
+<div class="card narrow login">
+  <div class="mark">K</div>
+  <h1>Texnikum kundaligi</h1>
+  <p class="muted">Login va parolingizni kiriting</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Login <input name="login" required autofocus autocomplete="username"></label>
+    <label>Parol <input name="parol" type="password" required autocomplete="current-password"></label>
+    <button>Kirish</button>
+  </form>
+  <p class="muted">Parolni unutgan bo'lsangiz, administratorga murojaat qiling.</p>
+</div>
+{% endblock %}

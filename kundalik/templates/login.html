@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Kirish{% endblock %}
+{% block body %}
+<div class="portal-wrap">
+  <p><a href="{{ url_for('home_page') }}">← Texnikum haqida va yangiliklar</a></p>
+  <div class="portal-head">
+    <div class="mark">K</div>
+    <h1>Texnikum kundaligi</h1>
+    <p class="muted">Kirish uchun o'zingizga mos bo'limni tanlang</p>
+  </div>
+
+  <div class="role-grid" id="roleGrid">
+    <button type="button" class="role-card {{ 'active' if tanlangan_rol=='admin' }}" data-rol="admin">
+      <span class="role-badge">1</span>
+      <b>Rahbariyat</b>
+      <small>Guruhlar, yo'nalishlar, o'qituvchi va o'quvchilar boshqaruvi</small>
+    </button>
+    <button type="button" class="role-card {{ 'active' if tanlangan_rol=='teacher' }}" data-rol="teacher">
+      <span class="role-badge">2</span>
+      <b>O'qituvchi</b>
+      <small>Biriktirilgan guruhlar, oylik jurnal va baholarni saqlash</small>
+    </button>
+    <button type="button" class="role-card {{ 'active' if tanlangan_rol=='student' }}" data-rol="student">
+      <span class="role-badge">3</span>
+      <b>O'quvchi</b>
+      <small>Oylik baholar, o'rtacha ko'rsatkich va qoldirilgan darslar</small>
+    </button>
+  </div>
+
+  <div class="card narrow login {{ 'is-selected' if tanlangan_rol }}" id="loginCard">
+    <div class="role-pill" id="activeRoleLabel">
+      {% if tanlangan_rol %}{{ role_labels[tanlangan_rol] }} paneliga kirish{% else %}Bo'limni tanlang{% endif %}
+    </div>
+    <form method="post" id="loginForm">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="rol" id="rolInput" value="{{ tanlangan_rol }}">
+      <label>Login <input name="login" required autofocus autocomplete="username" placeholder="Masalan: admin, t12345, s12345"></label>
+      <label>Parol <input name="parol" type="password" required autocomplete="current-password" placeholder="Parolingizni kiriting"></label>
+      <button type="submit">Panelga kirish</button>
+    </form>
+    <p class="muted">Parolni unutgan bo'lsangiz, rahbariyatga murojaat qiling.</p>
+  </div>
+</div>
+<script>
+const labels = {
+  admin: "Rahbariyat paneliga kirish",
+  teacher: "O'qituvchi paneliga kirish",
+  student: "O'quvchi paneliga kirish"
+};
+const cards = [...document.querySelectorAll('.role-card')];
+const rolInput = document.getElementById('rolInput');
+const labelEl = document.getElementById('activeRoleLabel');
+const loginCard = document.getElementById('loginCard');
+cards.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const r = btn.dataset.rol;
+    rolInput.value = r;
+    cards.forEach(c => c.classList.toggle('active', c === btn));
+    labelEl.textContent = labels[r];
+    loginCard.classList.add('is-selected');
+    const url = new URL(window.location.href);
+    url.searchParams.set('rol', r);
+    window.history.replaceState({}, '', url);
+    const loginInput = document.querySelector('#loginForm input[name="login"]');
+    if (loginInput) loginInput.focus();
+  });
+});
+</script>
+{% endblock %}

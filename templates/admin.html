@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Boshqaruv{% endblock %}
+{% macro amallar(u, turi) %}
+<td class="actions">
+  <a href="{{ url_for('user_form', turi=turi, uid=u.id) }}">Tahrirlash</a>
+  <form method="post" action="{{ url_for('user_action', uid=u.id, amal='parol') }}"
+        onsubmit="return confirm('Yangi parol berilsinmi?')">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link">Yangi parol</button></form>
+  <form method="post" action="{{ url_for('user_action', uid=u.id, amal='ochirish') }}"
+        onsubmit="return confirm('O\'chirilsinmi? Bu amalni qaytarib bo\'lmaydi.')">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">O'chirish</button></form>
+</td>
+{% endmacro %}
+{% block body %}
+<nav class="tabs">
+  {% for k, n in [('students',"O'quvchilar"),('teachers',"O'qituvchilar"),('groups','Guruhlar')] %}
+  <a href="{{ url_for('admin', tab=k) }}" class="{{ 'on' if tab==k }}">{{ n }}</a>
+  {% endfor %}
+</nav>
+<div class="card">
+{% if tab == 'groups' %}
+  <h2>Guruhlar</h2>
+  <form method="post" action="{{ url_for('group_add') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input name="raqam" placeholder="Guruh raqami" required>
+    <input name="yonalish" placeholder="Yo'nalishi" required>
+    <button>Qo'shish</button>
+  </form>
+  <div class="scroll"><table>
+    <tr><th>Guruh</th><th>Yo'nalish</th><th>O'quvchilar</th><th></th></tr>
+    {% for r in groups %}
+    <tr><td><b>{{ r.raqam }}</b></td><td>{{ r.yonalish }}</td><td>{{ r.soni }}</td>
+      <td class="actions"><form method="post" action="{{ url_for('group_delete', gid=r.id) }}"
+          onsubmit="return confirm('Guruh o\'chirilsinmi?')">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">O'chirish</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Avval guruh qo'shing.</td></tr>{% endfor %}
+  </table></div>
+{% elif tab == 'teachers' %}
+  <div class="head"><h2>O'qituvchilar</h2>
+    <a class="btn" href="{{ url_for('user_form', turi='teacher') }}">+ O'qituvchi qo'shish</a></div>
+  <div class="scroll"><table>
+    <tr><th>Familiya, ism</th><th>Fan</th><th>Guruhlar</th><th>Login</th><th></th></tr>
+    {% for t in teachers %}
+    <tr><td>{{ t.familiya }} {{ t.ism }}</td><td>{{ t.fan }}</td><td>{{ t.guruhlar or '—' }}</td>
+      <td><code>{{ t.login }}</code></td>{{ amallar(t, 'teacher') }}</tr>
+    {% else %}<tr><td colspan="5" class="muted">Hozircha o'qituvchi yo'q.</td></tr>{% endfor %}
+  </table></div>
+{% else %}
+  <div class="head"><h2>O'quvchilar ({{ students|length }})</h2>
+    <a class="btn" href="{{ url_for('user_form', turi='student') }}">+ O'quvchi qo'shish</a></div>
+  <form class="row">
+    <input name="q" value="{{ qidiruv }}" placeholder="Familiya, ism yoki login">
+    <select name="guruh"><option value="">Barcha guruhlar</option>
+      {% for r in groups %}<option value="{{ r.id }}" {{ 'selected' if gid==r.id }}>{{ r.raqam }}</option>{% endfor %}
+    </select>
+    <button>Qidirish</button>
+  </form>
+  <div class="scroll"><table>
+    <tr><th>Familiya, ism</th><th>Guruh</th><th>Yo'nalish</th><th>Login</th><th></th></tr>
+    {% for s in students %}
+    <tr><td>{{ s.familiya }} {{ s.ism }}</td><td>{{ s.raqam }}</td><td>{{ s.yonalish }}</td>
+      <td><code>{{ s.login }}</code></td>{{ amallar(s, 'student') }}</tr>
+    {% else %}<tr><td colspan="5" class="muted">O'quvchi topilmadi.</td></tr>{% endfor %}
+  </table></div>
+{% endif %}
+</div>
+{% endblock %}

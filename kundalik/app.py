@@ -1,0 +1,555 @@
+"""Texnikum elektron kundaligi. Ishga tushirish: python app.py"""
+import calendar
+import os
+import secrets
+import sqlite3
+import time
+from datetime import date
+from functools import wraps
+
+from flask import (Flask, abort, flash, g, redirect, render_template, request,
+                   session, url_for)
+from werkzeug.security import check_password_hash, generate_password_hash
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.environ.get("KUNDALIK_DB", os.path.join(BASE, "kundalik.db"))
+OYLAR = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul",
+         "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"]
+KUNLAR = ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"]
+BELGILAR = ("2", "3", "4", "5", "N")  # N = darsga kelmadi
+YONALISHLAR = ["Raqamli texnologiyalar", "3D dizayn", "Elektrik", "Svarchik",
+               "Tikuvchi", "Kassir", "Avto"]
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users(
+  id INTEGER PRIMARY KEY, login TEXT UNIQUE NOT NULL, parol TEXT NOT NULL,
+  rol TEXT NOT NULL CHECK(rol IN ('admin','teacher','student')),
+  ism TEXT NOT NULL, familiya TEXT NOT NULL, fan TEXT,
+  group_id INTEGER REFERENCES groups(id),
+  almashtirsin INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS groups(
+  id INTEGER PRIMARY KEY, raqam TEXT UNIQUE NOT NULL, yonalish TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS directions(
+  id INTEGER PRIMARY KEY, nom TEXT UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS teacher_groups(
+  teacher_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  PRIMARY KEY(teacher_id, group_id));
+CREATE TABLE IF NOT EXISTS grades(
+  id INTEGER PRIMARY KEY,
+  student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  fan TEXT NOT NULL, sana TEXT NOT NULL, baho TEXT NOT NULL,
+  UNIQUE(student_id, fan, sana));
+CREATE TABLE IF NOT EXISTS news(
+  id INTEGER PRIMARY KEY,
+  sarlavha TEXT NOT NULL,
+  matn TEXT NOT NULL,
+  sana TEXT NOT NULL DEFAULT (date('now')),
+  muallif_id INTEGER REFERENCES users(id) ON DELETE SET NULL);
+"""
+
+
+def _secret_key():
+    path = os.path.join(BASE, "secret.key")
+    if not os.path.exists(path):
+        with open(path, "w") as f:
+            f.write(secrets.token_hex(32))
+    with open(path) as f:
+        return f.read().strip()
+
+
+app = Flask(__name__)
+app.config.update(SECRET_KEY=_secret_key(), SESSION_COOKIE_SAMESITE="Lax",
+                  MAX_FORM_MEMORY_SIZE=2_000_000, MAX_FORM_PARTS=5000)
+
+
+def db():
+    if "db" not in g:
+        g.db = sqlite3.connect(DB_PATH)
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+
+@app.teardown_appcontext
+def close_db(_):
+    if "db" in g:
+        g.db.close()
+
+
+def q(sql, *args):
+    return db().execute(sql, args).fetchall()
+
+
+def one(sql, *args):
+    return db().execute(sql, args).fetchone()
+
+
+def run(sql, *args):
+    cur = db().execute(sql, args)
+    db().commit()
+    return cur
+
+
+def yangi_parol():
+    alifbo = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "".join(secrets.choice(alifbo) for _ in range(8))
+
+
+def yangi_login(prefix):
+    while True:
+        login = f"{prefix}{secrets.randbelow(90000) + 10000}"
+        if not one("SELECT 1 FROM users WHERE login=?", login):
+            return login
+
+
+def init_db():
+    """Bazani yaratadi. Birinchi marta admin parolini konsolga chiqaradi."""
+    with app.app_context():
+        db().executescript(SCHEMA)
+        # eski bazadagi guruhlarning yo'nalishlari ro'yxatga qo'shiladi
+        run("INSERT OR IGNORE INTO directions(nom) SELECT yonalish FROM groups")
+        if not one("PRAGMA user_version")[0]:  # faqat bir marta qo'shiladi
+            for nom in YONALISHLAR:
+                run("INSERT OR IGNORE INTO directions(nom) VALUES(?)", nom)
+            run("PRAGMA user_version = 1")
+        if not one("SELECT 1 FROM users WHERE rol='admin'"):
+            parol = yangi_parol()
+            run("INSERT INTO users(login,parol,rol,ism,familiya) VALUES(?,?,?,?,?)",
+                "admin", generate_password_hash(parol), "admin", "Bosh", "Admin")
+            print("\n" + "=" * 44 +
+                  f"\n  ADMIN LOGIN: admin\n  ADMIN PAROL: {parol}\n" +
+                  "  Yozib oling! U faqat bir marta chiqadi.\n" + "=" * 44 + "\n",
+                  flush=True)
+
+
+# ---------- Xavfsizlik ----------
+def csrf_token():
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_hex(16)
+    return session["csrf"]
+
+
+app.jinja_env.globals["csrf_token"] = csrf_token
+
+
+@app.before_request
+def before():
+    if request.method == "POST":
+        token = request.form.get("csrf", "")
+        if not token or not secrets.compare_digest(token.encode(), session.get("csrf", "").encode()):
+            abort(400)
+    g.user = None
+    if "uid" in session:
+        user = one("SELECT * FROM users WHERE id=?", session["uid"])
+        # parol o'zgarsa, eski sessiyalar bekor bo'ladi
+        if user and session.get("ph") == user["parol"][-16:]:
+            g.user = user
+        else:
+            session.clear()
+    if (g.user and g.user["almashtirsin"]
+            and request.endpoint not in ("parol", "logout", "static")):
+        return redirect(url_for("parol"))
+
+
+def rol(name):
+    def deco(fn):
+        @wraps(fn)
+        def wrapper(*a, **kw):
+            if not g.user:
+                return redirect(url_for("login"))
+            if g.user["rol"] != name:
+                abort(403)
+            return fn(*a, **kw)
+        return wrapper
+    return deco
+
+
+XATOLAR = {}  # (ip, login) -> [urinishlar soni, vaqt]
+
+
+ROLE_LABELS = {
+    "admin": "Rahbariyat",
+    "teacher": "O'qituvchi",
+    "student": "O'quvchi",
+}
+
+
+@app.route("/")
+def home_page():
+    if g.user:
+        home = {"admin": "admin", "teacher": "teacher", "student": "student"}
+        return redirect(url_for(home[g.user["rol"]]))
+    news_list = q("SELECT * FROM news ORDER BY id DESC LIMIT 12")
+    directions = q("""SELECT d.*, (SELECT count(*) FROM groups gr
+                            WHERE gr.yonalish=d.nom) soni FROM directions d ORDER BY nom""")
+    return render_template("home.html", news_list=news_list, directions=directions)
+
+
+@app.route("/kirish", methods=["GET", "POST"])
+def login():
+    if g.user:
+        home = {"admin": "admin", "teacher": "teacher", "student": "student"}
+        return redirect(url_for(home[g.user["rol"]]))
+    tanlangan_rol = request.args.get("rol", "").strip().lower()
+    if tanlangan_rol not in ROLE_LABELS:
+        tanlangan_rol = ""
+    if request.method == "POST":
+        rol_talab = request.form.get("rol", "").strip().lower()
+        if rol_talab not in ROLE_LABELS:
+            rol_talab = ""
+        tanlangan_rol = rol_talab
+        name = request.form.get("login", "").strip().lower()
+        key = (request.remote_addr, name)
+        soni, vaqt = XATOLAR.get(key, (0, 0))
+        if soni >= 5 and time.time() - vaqt < 300:
+            flash("Juda ko'p urinish. 5 daqiqadan so'ng qayta urinib ko'ring.", "xato")
+        else:
+            user = one("SELECT * FROM users WHERE login=?", name)
+            if user and check_password_hash(user["parol"], request.form.get("parol", "")):
+                if rol_talab and user["rol"] != rol_talab:
+                    flash(f"Bu login {ROLE_LABELS[user['rol']]} bo'limiga tegishli. "
+                          f"Iltimos, {ROLE_LABELS[user['rol']]} bo'limini tanlang.", "xato")
+                else:
+                    XATOLAR.pop(key, None)
+                    session.clear()
+                    session["uid"], session["ph"] = user["id"], user["parol"][-16:]
+                    return redirect(url_for("login"))
+            else:
+                XATOLAR[key] = (1 if time.time() - vaqt >= 300 else soni + 1, time.time())
+                flash("Login yoki parol noto'g'ri.", "xato")
+    return render_template("login.html", tanlangan_rol=tanlangan_rol, role_labels=ROLE_LABELS)
+
+
+@app.post("/chiqish")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+@app.route("/parol", methods=["GET", "POST"])
+def parol():
+    if not g.user:
+        return redirect(url_for("login"))
+    if request.method == "POST":
+        eski = request.form.get("eski", "")
+        yangi = request.form.get("yangi", "")
+        if not check_password_hash(g.user["parol"], eski):
+            flash("Joriy parol noto'g'ri.", "xato")
+        elif len(yangi) < 6 or yangi == eski:
+            flash("Yangi parol kamida 6 belgi va eskisidan farqli bo'lsin.", "xato")
+        elif yangi != request.form.get("takror"):
+            flash("Parollar bir xil emas.", "xato")
+        else:
+            h = generate_password_hash(yangi)
+            run("UPDATE users SET parol=?, almashtirsin=0 WHERE id=?", h, g.user["id"])
+            session["ph"] = h[-16:]
+            flash("Parol o'zgartirildi.", "ok")
+            return redirect(url_for("login"))
+    return render_template("parol.html")
+
+
+# ---------- Admin ----------
+@app.route("/admin")
+@rol("admin")
+def admin():
+    qidiruv = request.args.get("q", "").strip()
+    gid = request.args.get("guruh", type=int)
+    students = q("""SELECT u.*, gr.raqam, gr.yonalish FROM users u
+                    JOIN groups gr ON gr.id=u.group_id WHERE u.rol='student'
+                    ORDER BY gr.raqam, u.familiya, u.ism""")
+    if gid:
+        students = [s for s in students if s["group_id"] == gid]
+    if qidiruv:
+        k = qidiruv.lower()
+        students = [s for s in students
+                    if k in f'{s["familiya"]} {s["ism"]} {s["login"]}'.lower()]
+    teachers = q("""SELECT u.*, (SELECT group_concat(gr.raqam, ', ') FROM teacher_groups t
+                    JOIN groups gr ON gr.id=t.group_id WHERE t.teacher_id=u.id) guruhlar
+                    FROM users u WHERE rol='teacher' ORDER BY familiya, ism""")
+    groups = q("""SELECT gr.*, (SELECT count(*) FROM users u WHERE u.group_id=gr.id) soni
+                  FROM groups gr ORDER BY raqam""")
+    directions = q("""SELECT d.*, (SELECT count(*) FROM groups gr
+                            WHERE gr.yonalish=d.nom) soni FROM directions d ORDER BY nom""")
+    news_list = q("SELECT * FROM news ORDER BY id DESC")
+    panel_stats = {
+        "students": len(students),
+        "teachers": len(teachers),
+        "groups": len(groups),
+        "directions": len(directions),
+        "news": len(news_list),
+    }
+    return render_template("admin.html", students=students, teachers=teachers,
+                           groups=groups, qidiruv=qidiruv, gid=gid,
+                           directions=directions, news_list=news_list,
+                           panel_stats=panel_stats,
+                           tab=request.args.get("tab", "students"))
+
+
+@app.post("/admin/yangilik")
+@rol("admin")
+def news_add():
+    sarlavha = " ".join(request.form.get("sarlavha", "").split())
+    matn = request.form.get("matn", "").strip()
+    sana = request.form.get("sana", "").strip() or date.today().isoformat()
+    if not sarlavha or not matn:
+        flash("Yangilik sarlavhasi va matnini kiriting.", "xato")
+    else:
+        run("INSERT INTO news(sarlavha, matn, sana, muallif_id) VALUES(?,?,?,?)",
+            sarlavha, matn, sana, g.user["id"])
+        flash("Yangilik qo'shildi.", "ok")
+    return redirect(url_for("admin", tab="news"))
+
+
+@app.post("/admin/yangilik/<int:nid>/ochirish")
+@rol("admin")
+def news_delete(nid):
+    run("DELETE FROM news WHERE id=?", nid)
+    flash("Yangilik o'chirildi.", "ok")
+    return redirect(url_for("admin", tab="news"))
+
+
+@app.post("/admin/yonalish")
+@rol("admin")
+def direction_add():
+    nom = " ".join(request.form.get("nom", "").split())
+    if not nom:
+        flash("Yo'nalish nomini kiriting.", "xato")
+    elif any(r["nom"].lower() == nom.lower() for r in q("SELECT nom FROM directions")):
+        flash("Bunday yo'nalish allaqachon bor.", "xato")
+    else:
+        run("INSERT INTO directions(nom) VALUES(?)", nom)
+        flash(f"Yo'nalish qo'shildi: {nom}", "ok")
+    return redirect(url_for("admin", tab="directions"))
+
+
+@app.post("/admin/yonalish/<int:did>/ochirish")
+@rol("admin")
+def direction_delete(did):
+    if one("""SELECT 1 FROM groups gr JOIN directions d ON d.nom=gr.yonalish
+              WHERE d.id=?""", did):
+        flash("Bu yo'nalishda guruhlar bor, o'chirib bo'lmaydi.", "xato")
+    else:
+        run("DELETE FROM directions WHERE id=?", did)
+        flash("Yo'nalish o'chirildi.", "ok")
+    return redirect(url_for("admin", tab="directions"))
+
+
+@app.post("/admin/guruh")
+@rol("admin")
+def group_add():
+    raqam = request.form.get("raqam", "").strip()
+    yonalish = request.form.get("yonalish", "").strip()
+    if not raqam or not yonalish:
+        flash("Guruh raqamini kiriting va yo'nalishni tanlang.", "xato")
+    elif not one("SELECT 1 FROM directions WHERE nom=?", yonalish):
+        flash("Yo'nalishni ro'yxatdan tanlang.", "xato")
+    elif one("SELECT 1 FROM groups WHERE raqam=?", raqam):
+        flash("Bunday guruh allaqachon bor.", "xato")
+    else:
+        run("INSERT INTO groups(raqam,yonalish) VALUES(?,?)", raqam, yonalish)
+        flash(f"{raqam}-guruh qo'shildi.", "ok")
+    return redirect(url_for("admin", tab="groups"))
+
+
+@app.post("/admin/guruh/<int:gid>/ochirish")
+@rol("admin")
+def group_delete(gid):
+    if one("SELECT 1 FROM users WHERE group_id=?", gid):
+        flash("Guruhda o'quvchilar bor. Avval ularni ko'chiring yoki o'chiring.", "xato")
+    else:
+        run("DELETE FROM groups WHERE id=?", gid)
+        flash("Guruh o'chirildi.", "ok")
+    return redirect(url_for("admin", tab="groups"))
+
+
+@app.route("/admin/<any(student,teacher):turi>/yangi", methods=["GET", "POST"])
+@app.route("/admin/<any(student,teacher):turi>/<int:uid>", methods=["GET", "POST"])
+@rol("admin")
+def user_form(turi, uid=None):
+    user = one("SELECT * FROM users WHERE id=? AND rol=?", uid, turi) if uid else None
+    if uid and not user:
+        abort(404)
+    groups = q("SELECT * FROM groups ORDER BY raqam")
+    tanlangan = [r["group_id"] for r in
+                 q("SELECT group_id FROM teacher_groups WHERE teacher_id=?", uid)]
+    tab = turi + "s"
+    if request.method == "POST":
+        ism = request.form.get("ism", "").strip()
+        familiya = request.form.get("familiya", "").strip()
+        fan = request.form.get("fan", "").strip() if turi == "teacher" else None
+        ids = {r["id"] for r in groups}
+        gids = [i for i in request.form.getlist("guruh", type=int) if i in ids]
+        group_id = gids[0] if turi == "student" and gids else None
+        if not ism or not familiya or not gids or (turi == "teacher" and not fan):
+            flash("Barcha maydonlarni to'ldiring va guruhni tanlang.", "xato")
+        else:
+            if user:
+                run("UPDATE users SET ism=?, familiya=?, fan=?, group_id=? WHERE id=?",
+                    ism, familiya, fan, group_id, uid)
+                flash("Saqlandi.", "ok")
+            else:
+                login_, p = yangi_login("t" if turi == "teacher" else "s"), yangi_parol()
+                uid = run("""INSERT INTO users(login,parol,rol,ism,familiya,fan,group_id)
+                             VALUES(?,?,?,?,?,?,?)""", login_, generate_password_hash(p),
+                          turi, ism, familiya, fan, group_id).lastrowid
+                flash(f"{familiya} {ism} qo'shildi. Login: {login_}  Parol: {p}  "
+                      "(yozib oling, parol qayta ko'rsatilmaydi)", "muhim")
+            if turi == "teacher":
+                run("DELETE FROM teacher_groups WHERE teacher_id=?", uid)
+                for i in gids:
+                    run("INSERT INTO teacher_groups VALUES(?,?)", uid, i)
+            return redirect(url_for("admin", tab=tab))
+    if user and turi == "student":
+        tanlangan = [user["group_id"]]
+    return render_template("user_form.html", turi=turi, user=user, groups=groups,
+                           tanlangan=tanlangan, tab=tab)
+
+
+@app.post("/admin/user/<int:uid>/<any(parol,ochirish):amal>")
+@rol("admin")
+def user_action(uid, amal):
+    user = one("SELECT * FROM users WHERE id=? AND rol!='admin'", uid)
+    if not user:
+        abort(404)
+    if amal == "parol":
+        p = yangi_parol()
+        run("UPDATE users SET parol=?, almashtirsin=1 WHERE id=?",
+            generate_password_hash(p), uid)
+        flash(f"{user['familiya']} {user['ism']}. Login: {user['login']}  "
+              f"Yangi parol: {p}", "muhim")
+    else:
+        run("DELETE FROM users WHERE id=?", uid)
+        flash("O'chirildi.", "ok")
+    return redirect(url_for("admin", tab=user["rol"] + "s"))
+
+
+# ---------- Jurnal (o'qituvchi) ----------
+def oy_tanlash():
+    bugun = date.today()
+    try:
+        yil, oy = map(int, request.args.get("oy", "").split("-"))
+        date(yil, oy, 1)
+        if not 2000 <= yil <= 2100:
+            raise ValueError
+    except ValueError:
+        yil, oy = bugun.year, bugun.month
+    oldingi = (yil - (oy == 1), 12 if oy == 1 else oy - 1)
+    keyingi = (yil + (oy == 12), 1 if oy == 12 else oy + 1)
+    return {"yil": yil, "oy": oy, "nom": f"{OYLAR[oy - 1]} {yil}",
+            "key": f"{yil}-{oy:02d}",
+            "oldingi": "%d-%02d" % oldingi, "keyingi": "%d-%02d" % keyingi}
+
+
+def ortacha(baholar):
+    sonlar = [int(b) for b in baholar if b != "N"]
+    return round(sum(sonlar) / len(sonlar), 2) if sonlar else None
+
+
+@app.route("/oqituvchi")
+@rol("teacher")
+def teacher():
+    groups = q("""SELECT gr.*, (SELECT count(*) FROM users u WHERE u.group_id=gr.id) soni
+                  FROM groups gr JOIN teacher_groups t ON t.group_id=gr.id
+                  WHERE t.teacher_id=? ORDER BY raqam""", g.user["id"])
+    return render_template("teacher.html", groups=groups)
+
+
+@app.route("/oqituvchi/jurnal/<int:gid>", methods=["GET", "POST"])
+@rol("teacher")
+def journal(gid):
+    group = one("""SELECT gr.* FROM groups gr JOIN teacher_groups t ON t.group_id=gr.id
+                   WHERE gr.id=? AND t.teacher_id=?""", gid, g.user["id"])
+    if not group:
+        abort(403)
+    fan, oy, bugun = g.user["fan"], oy_tanlash(), date.today()
+    oxirgi = calendar.monthrange(oy["yil"], oy["oy"])[1]
+    students = q("SELECT * FROM users WHERE group_id=? ORDER BY familiya, ism", gid)
+    kunlar = []
+    for d in range(1, oxirgi + 1):
+        sana = date(oy["yil"], oy["oy"], d)
+        if sana.weekday() != 6:  # yakshanba yo'q
+            kunlar.append({"d": d, "iso": sana.isoformat(), "hafta": KUNLAR[sana.weekday()],
+                           "kelajak": sana > bugun, "bugun": sana == bugun})
+
+    if request.method == "POST":
+        ruxsat = {k["iso"] for k in kunlar if not k["kelajak"]}
+        oquvchilar = {s["id"] for s in students}
+        soni = xato = 0
+        for nom, qiymat in request.form.items():
+            if not nom.startswith("b_"):
+                continue
+            try:
+                _, sid, sana = nom.split("_")
+                sid = int(sid)
+            except ValueError:
+                continue
+            if sid not in oquvchilar or sana not in ruxsat:
+                continue
+            b = qiymat.strip().upper()
+            eski = one("SELECT baho FROM grades WHERE student_id=? AND fan=? AND sana=?",
+                       sid, fan, sana)
+            if b == (eski["baho"] if eski else ""):
+                continue
+            if not b:
+                db().execute("DELETE FROM grades WHERE student_id=? AND fan=? AND sana=?",
+                             (sid, fan, sana))
+            elif b in BELGILAR:
+                db().execute("""INSERT INTO grades(student_id,teacher_id,fan,sana,baho)
+                    VALUES(?,?,?,?,?) ON CONFLICT(student_id,fan,sana)
+                    DO UPDATE SET baho=excluded.baho, teacher_id=excluded.teacher_id""",
+                             (sid, g.user["id"], fan, sana, b))
+            else:
+                xato += 1
+                continue
+            soni += 1
+        db().commit()
+        flash(f"Saqlandi: {soni} ta o'zgarish.", "ok")
+        if xato:
+            flash(f"{xato} ta katak saqlanmadi. Faqat 2, 3, 4, 5 yoki N yoziladi.", "xato")
+        return redirect(url_for("journal", gid=gid, oy=oy["key"]))
+
+    baholar = {}
+    for r in q("""SELECT gr.* FROM grades gr JOIN users u ON u.id=gr.student_id
+                  WHERE u.group_id=? AND gr.fan=? AND gr.sana LIKE ?""",
+               gid, fan, oy["key"] + "%"):
+        baholar.setdefault(r["student_id"], {})[r["sana"]] = r["baho"]
+    ort = {s["id"]: ortacha(baholar.get(s["id"], {}).values()) for s in students}
+    return render_template("journal.html", group=group, students=students, kunlar=kunlar,
+                           baholar=baholar, ort=ort, oy=oy)
+
+
+# ---------- O'quvchi ----------
+@app.route("/oquvchi")
+@rol("student")
+def student():
+    oy = oy_tanlash()
+    group = one("SELECT * FROM groups WHERE id=?", g.user["group_id"])
+    rows = q("SELECT * FROM grades WHERE student_id=? AND sana LIKE ? ORDER BY sana",
+             g.user["id"], oy["key"] + "%")
+    oqituvchilar = {}
+    for t in q("""SELECT u.* FROM users u JOIN teacher_groups t ON t.teacher_id=u.id
+                  WHERE t.group_id=? ORDER BY fan""", g.user["group_id"]):
+        oqituvchilar.setdefault(t["fan"], []).append(f'{t["familiya"]} {t["ism"]}')
+    fanlar = []
+    for fan in sorted(set(oqituvchilar) | {r["fan"] for r in rows}):
+        b = [r for r in rows if r["fan"] == fan]
+        fanlar.append({"nom": fan, "oqituvchi": ", ".join(oqituvchilar.get(fan, [])),
+                       "baholar": [(r["baho"], int(r["sana"][8:])) for r in b],
+                       "ort": ortacha(r["baho"] for r in b)})
+    return render_template("student.html", group=group, fanlar=fanlar, oy=oy,
+                           umumiy=ortacha(r["baho"] for r in rows),
+                           soni=sum(r["baho"] != "N" for r in rows),
+                           nb=sum(r["baho"] == "N" for r in rows))
+
+
+if __name__ == "__main__":
+    init_db()
+    port = int(os.environ.get("PORT", 5000))
+    print(f"Sayt manzili: http://127.0.0.1:{port}", flush=True)
+    try:
+        from waitress import serve
+        serve(app, host="0.0.0.0", port=port)
+    except ImportError:
+        app.run(host="0.0.0.0", port=port)

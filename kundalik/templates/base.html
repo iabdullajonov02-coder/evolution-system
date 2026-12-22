@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Kundalik{% endblock %} · Texnikum kundaligi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if g.user %}
+<header>
+  <a class="logo" href="{{ url_for('login') }}"><b>K</b> Texnikum kundaligi</a>
+  <div class="me">
+    <span>{{ g.user.familiya }} {{ g.user.ism }}
+      <small>{{ {'admin':'Administrator','teacher':"O'qituvchi",'student':"O'quvchi"}[g.user.rol] }}</small></span>
+    <a href="{{ url_for('parol') }}">Parol</a>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link">Chiqish</button>
+    </form>
+  </div>
+</header>
+{% endif %}
+<main>
+  {% for tur, matn in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ tur }}">{{ matn }}</div>
+  {% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>
