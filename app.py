@@ -60,10 +60,15 @@ def _secret_key():
 
 
 app = Flask(__name__)
-app.config.update(SECRET_KEY=_secret_key(), SESSION_COOKIE_SAMESITE="Lax",
-                  MAX_FORM_MEMORY_SIZE=2_000_000, MAX_FORM_PARTS=5000)
-
-
+app.config.update(
+    SECRET_KEY=_secret_key(),
+    DEBUG=False,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    MAX_FORM_MEMORY_SIZE=2_000_000,
+    MAX_FORM_PARTS=5000
+)
 def db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -552,4 +557,4 @@ if __name__ == "__main__":
         from waitress import serve
         serve(app, host="0.0.0.0", port=port)
     except ImportError:
-        app.run(host="0.0.0.0", port=port)
+        serve(app, host="0.0.0.0", port=port)
