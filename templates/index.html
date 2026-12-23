@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texnikum elektron jurnali</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,Arial,sans-serif;color:#222;background:#f4f6f5}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 8%;background:#fff}
+.logo{font-size:22px;font-weight:700;color:#14634f}
+nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+nav a{text-decoration:none;color:#444}
+nav a.btn{border:2px solid #14634f;color:#14634f;border-radius:6px;padding:7px 22px;font-weight:600}
+.hero{background:linear-gradient(120deg,#0f3d33,#1d7a62);color:#fff;padding:70px 8%;min-height:340px}
+.hero h1{font-size:40px;margin-bottom:16px}
+.hero p{max-width:520px;line-height:1.6}
+.tabs{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px}
+.tabs button{padding:14px 24px;border:2px solid transparent;border-radius:8px;background:#fff;cursor:pointer;font-size:15px}
+.tabs button.active{border-color:#14634f;color:#14634f;font-weight:600}
+footer{background:#1e1e1e;color:#aaa;padding:36px 8%;display:flex;gap:60px;flex-wrap:wrap;line-height:2}
+footer b{color:#fff;display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📘 Texnikum Jurnali</div>
+  <nav>
+    <a href="#haqida">Texnikum haqida</a>
+    <a href="#yordam">Yordam</a>
+    <a class="btn" href="kirish.html">Kirish</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1 id="title">O‘qituvchilarga</h1>
+  <p id="text">Guruhlaringizga baho qo‘ying va o‘quvchilar natijalarini bir joyda kuzating.</p>
+</section>
+
+<div class="tabs">
+  <button class="active" data-i="0">O‘qituvchilarga</button>
+  <button data-i="1">O‘quvchilarga</button>
+</div>
+
+<footer>
+  <div id="haqida"><b>Texnikum haqida</b>Biz haqimizda<br>Yangiliklar</div>
+  <div id="yordam"><b>Yordam</b>Login yoki parol uchun<br>ma’muriyatga murojaat qiling</div>
+</footer>
+
+<script>
+const slides = [
+  ["O‘qituvchilarga", "Guruhlaringizga baho qo‘ying va o‘quvchilar natijalarini bir joyda kuzating."],
+  ["O‘quvchilarga", "Fanlar bo‘yicha baholaringizni istalgan vaqtda ko‘ring."]
+];
+const buttons = document.querySelectorAll(".tabs button");
+buttons.forEach(btn => btn.onclick = () => {
+  buttons.forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const [t, p] = slides[btn.dataset.i];
+  document.getElementById("title").textContent = t;
+  document.getElementById("text").textContent = p;
+});
+</script>
+</body>
+</html>

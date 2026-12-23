@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirish - Texnikum Jurnali</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,Arial,sans-serif;background:#f4f6f5;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+form{background:#fff;padding:32px;border-radius:12px;width:100%;max-width:360px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+h1{color:#14634f;font-size:22px;margin-bottom:20px}
+label{display:block;margin-bottom:14px;font-size:14px}
+input{width:100%;padding:11px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{width:100%;padding:12px;background:#14634f;color:#fff;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+#msg{margin:14px 0;font-size:14px;min-height:18px}
+a{color:#14634f;font-size:14px}
+</style>
+</head>
+<body>
+<form id="form">
+  <h1>Jurnalga kirish</h1>
+  <label>Login<input id="login" required autocomplete="username"></label>
+  <label>Parol<input id="parol" type="password" required autocomplete="current-password"></label>
+  <button>Kirish</button>
+  <p id="msg"></p>
+  <a href="index.html">← Bosh sahifa</a>
+</form>
+
+<script>
+// Faqat sinov uchun. Haqiqiy parollar keyin serverda saqlanadi.
+const users = {
+  ustoz:   { parol: "1234", rol: "O‘qituvchi" },
+  oquvchi: { parol: "1234", rol: "O‘quvchi" }
+};
+
+document.getElementById("form").onsubmit = e => {
+  e.preventDefault();
+  const user = users[document.getElementById("login").value.trim()];
+  const msg = document.getElementById("msg");
+  if (user && user.parol === document.getElementById("parol").value) {
+    msg.style.color = "green";
+    msg.textContent = "Xush kelibsiz! Siz " + user.rol + " sifatida kirdingiz.";
+  } else {
+    msg.style.color = "crimson";
+    msg.textContent = "Login yoki parol noto‘g‘ri.";
+  }
+};
+</script>
+</body>
+</html>
