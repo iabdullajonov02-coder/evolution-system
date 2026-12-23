@@ -13,7 +13,7 @@
 {% endmacro %}
 {% block body %}
 <nav class="tabs">
-  {% for k, n in [('students',"O'quvchilar"),('teachers',"O'qituvchilar"),('groups','Guruhlar')] %}
+  {% for k, n in [('students',"O'quvchilar"),('teachers',"O'qituvchilar"),('groups','Guruhlar'),('directions',"Yo'nalishlar"),('news','Yangiliklar')] %}
   <a href="{{ url_for('admin', tab=k) }}" class="{{ 'on' if tab==k }}">{{ n }}</a>
   {% endfor %}
 </nav>
@@ -23,7 +23,9 @@
   <form method="post" action="{{ url_for('group_add') }}" class="row">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <input name="raqam" placeholder="Guruh raqami" required>
-    <input name="yonalish" placeholder="Yo'nalishi" required>
+    <select name="yonalish" required><option value="">Yo'nalishni tanlang</option>
+      {% for d in directions %}<option value="{{ d.nom }}">{{ d.nom }}</option>{% endfor %}
+    </select>
     <button>Qo'shish</button>
   </form>
   <div class="scroll"><table>
@@ -34,6 +36,40 @@
           onsubmit="return confirm('Guruh o\'chirilsinmi?')">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">O'chirish</button></form></td></tr>
     {% else %}<tr><td colspan="4" class="muted">Avval guruh qo'shing.</td></tr>{% endfor %}
+  </table></div>
+{% elif tab == 'directions' %}
+  <h2>Yo'nalishlar</h2>
+  <form method="post" action="{{ url_for('direction_add') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input name="nom" placeholder="Yo'nalish nomi" required>
+    <button>Qo'shish</button>
+  </form>
+  <div class="scroll"><table>
+    <tr><th>Yo'nalish</th><th>Guruhlar</th><th></th></tr>
+    {% for d in directions %}
+    <tr><td>{{ d.nom }}</td><td>{{ d.soni }}</td>
+      <td class="actions"><form method="post" action="{{ url_for('direction_delete', did=d.id) }}"
+          onsubmit="return confirm('Yo\'nalish o\'chirilsinmi?')">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">O'chirish</button></form></td></tr>
+    {% else %}<tr><td colspan="3" class="muted">Hozircha yo'nalish yo'q.</td></tr>{% endfor %}
+  </table></div>
+{% elif tab == 'news' %}
+  <h2>Yangiliklar va e'lonlar</h2>
+  <form method="post" action="{{ url_for('news_add') }}" class="news-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Sarlavha <input name="sarlavha" required></label>
+    <label>Matn <textarea name="matn" rows="4" required></textarea></label>
+    <label>Sana <input type="date" name="sana"></label>
+    <button>Qo'shish</button>
+  </form>
+  <div class="scroll"><table>
+    <tr><th>Sana</th><th>Sarlavha</th><th></th></tr>
+    {% for n in news_list %}
+    <tr><td>{{ n.sana }}</td><td>{{ n.sarlavha }}</td>
+      <td class="actions"><form method="post" action="{{ url_for('news_delete', nid=n.id) }}"
+          onsubmit="return confirm('Yangilik o\'chirilsinmi?')">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">O'chirish</button></form></td></tr>
+    {% else %}<tr><td colspan="3" class="muted">Hozircha yangilik yo'q.</td></tr>{% endfor %}
   </table></div>
 {% elif tab == 'teachers' %}
   <div class="head"><h2>O'qituvchilar</h2>
