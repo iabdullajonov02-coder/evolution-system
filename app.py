@@ -41,6 +41,12 @@ CREATE TABLE IF NOT EXISTS grades(
   teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
   fan TEXT NOT NULL, sana TEXT NOT NULL, baho TEXT NOT NULL,
   UNIQUE(student_id, fan, sana));
+CREATE TABLE IF NOT EXISTS news(
+  id INTEGER PRIMARY KEY,
+  sarlavha TEXT NOT NULL,
+  matn TEXT NOT NULL,
+  sana TEXT NOT NULL DEFAULT (date('now')),
+  muallif_id INTEGER REFERENCES users(id) ON DELETE SET NULL);
 """
 
 
@@ -163,12 +169,37 @@ def rol(name):
 XATOLAR = {}  # (ip, login) -> [urinishlar soni, vaqt]
 
 
-@app.route("/", methods=["GET", "POST"])
+ROLE_LABELS = {
+    "admin": "Rahbariyat",
+    "teacher": "O'qituvchi",
+    "student": "O'quvchi",
+}
+
+
+@app.route("/")
+def home_page():
+    if g.user:
+        home = {"admin": "admin", "teacher": "teacher", "student": "student"}
+        return redirect(url_for(home[g.user["rol"]]))
+    news_list = q("SELECT * FROM news ORDER BY id DESC LIMIT 12")
+    directions = q("""SELECT d.*, (SELECT count(*) FROM groups gr
+                            WHERE gr.yonalish=d.nom) soni FROM directions d ORDER BY nom""")
+    return render_template("home.html", news_list=news_list, directions=directions)
+
+
+@app.route("/kirish", methods=["GET", "POST"])
 def login():
     if g.user:
         home = {"admin": "admin", "teacher": "teacher", "student": "student"}
         return redirect(url_for(home[g.user["rol"]]))
+    tanlangan_rol = request.args.get("rol", "").strip().lower()
+    if tanlangan_rol not in ROLE_LABELS:
+        tanlangan_rol = ""
     if request.method == "POST":
+        rol_talab = request.form.get("rol", "").strip().lower()
+        if rol_talab not in ROLE_LABELS:
+            rol_talab = ""
+        tanlangan_rol = rol_talab
         name = request.form.get("login", "").strip().lower()
         key = (request.remote_addr, name)
         soni, vaqt = XATOLAR.get(key, (0, 0))
@@ -177,13 +208,18 @@ def login():
         else:
             user = one("SELECT * FROM users WHERE login=?", name)
             if user and check_password_hash(user["parol"], request.form.get("parol", "")):
-                XATOLAR.pop(key, None)
-                session.clear()
-                session["uid"], session["ph"] = user["id"], user["parol"][-16:]
-                return redirect(url_for("login"))
-            XATOLAR[key] = (1 if time.time() - vaqt >= 300 else soni + 1, time.time())
-            flash("Login yoki parol noto'g'ri.", "xato")
-    return render_template("login.html")
+                if rol_talab and user["rol"] != rol_talab:
+                    flash(f"Bu login {ROLE_LABELS[user['rol']]} bo'limiga tegishli. "
+                          f"Iltimos, {ROLE_LABELS[user['rol']]} bo'limini tanlang.", "xato")
+                else:
+                    XATOLAR.pop(key, None)
+                    session.clear()
+                    session["uid"], session["ph"] = user["id"], user["parol"][-16:]
+                    return redirect(url_for("login"))
+            else:
+                XATOLAR[key] = (1 if time.time() - vaqt >= 300 else soni + 1, time.time())
+                flash("Login yoki parol noto'g'ri.", "xato")
+    return render_template("login.html", tanlangan_rol=tanlangan_rol, role_labels=ROLE_LABELS)
 
 
 @app.post("/chiqish")
@@ -234,11 +270,44 @@ def admin():
                     FROM users u WHERE rol='teacher' ORDER BY familiya, ism""")
     groups = q("""SELECT gr.*, (SELECT count(*) FROM users u WHERE u.group_id=gr.id) soni
                   FROM groups gr ORDER BY raqam""")
+    directions = q("""SELECT d.*, (SELECT count(*) FROM groups gr
+                            WHERE gr.yonalish=d.nom) soni FROM directions d ORDER BY nom""")
+    news_list = q("SELECT * FROM news ORDER BY id DESC")
+    panel_stats = {
+        "students": len(students),
+        "teachers": len(teachers),
+        "groups": len(groups),
+        "directions": len(directions),
+        "news": len(news_list),
+    }
     return render_template("admin.html", students=students, teachers=teachers,
                            groups=groups, qidiruv=qidiruv, gid=gid,
-                           directions=q("""SELECT d.*, (SELECT count(*) FROM groups gr
-                               WHERE gr.yonalish=d.nom) soni FROM directions d ORDER BY nom"""),
+                           directions=directions, news_list=news_list,
+                           panel_stats=panel_stats,
                            tab=request.args.get("tab", "students"))
+
+
+@app.post("/admin/yangilik")
+@rol("admin")
+def news_add():
+    sarlavha = " ".join(request.form.get("sarlavha", "").split())
+    matn = request.form.get("matn", "").strip()
+    sana = request.form.get("sana", "").strip() or date.today().isoformat()
+    if not sarlavha or not matn:
+        flash("Yangilik sarlavhasi va matnini kiriting.", "xato")
+    else:
+        run("INSERT INTO news(sarlavha, matn, sana, muallif_id) VALUES(?,?,?,?)",
+            sarlavha, matn, sana, g.user["id"])
+        flash("Yangilik qo'shildi.", "ok")
+    return redirect(url_for("admin", tab="news"))
+
+
+@app.post("/admin/yangilik/<int:nid>/ochirish")
+@rol("admin")
+def news_delete(nid):
+    run("DELETE FROM news WHERE id=?", nid)
+    flash("Yangilik o'chirildi.", "ok")
+    return redirect(url_for("admin", tab="news"))
 
 
 @app.post("/admin/yonalish")

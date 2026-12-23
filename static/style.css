@@ -66,3 +66,42 @@ th { background: #f6f8fb; font-size: 13px; color: #475569; }
 .m2, .mN { background: #fde0e0 !important; color: #a61b1b; }
 .badge { display: inline-block; min-width: 36px; text-align: center; font-weight: 700; border-radius: 8px; padding: 3px 6px; margin: 2px; }
 .badge small { display: block; font-weight: 400; font-size: 11px; opacity: .8; }
+
+.portal-wrap { max-width: 920px; margin: 24px auto; }
+.portal-head { text-align: center; margin-bottom: 20px; }
+.role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.role-card { background: #fff; color: #1f2a37; border: 2px solid #cbd5e1; border-radius: 14px; padding: 18px; text-align: left; display: flex; flex-direction: column; gap: 6px; transition: .15s ease; }
+.role-card:hover { border-color: #1a6fd4; transform: translateY(-2px); }
+.role-card.active { border-color: #1a6fd4; background: #eff6ff; box-shadow: 0 6px 18px #1a6fd422; }
+.role-badge { width: 28px; height: 28px; border-radius: 999px; background: #1a6fd4; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+.role-card b { font-size: 18px; color: #0f172a; }
+.role-card small { color: #475569; font-weight: 400; line-height: 1.35; }
+.role-pill { display: inline-block; background: #e0ecff; color: #1a6fd4; font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+.panel-banner { background: #fff; border-radius: 14px; padding: 18px 22px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-left: 6px solid #1a6fd4; box-shadow: 0 1px 3px #0001; }
+.panel-admin { border-left-color: #1a6fd4; }
+.panel-teacher { border-left-color: #0f766e; }
+.panel-student { border-left-color: #7c3aed; }
+.panel-tag { display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #475569; margin-bottom: 4px; }
+.mini-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+.mini-stats > div { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 14px; min-width: 84px; text-align: center; }
+.mini-stats b { display: block; font-size: 20px; color: #0f172a; }
+.mini-stats small { color: #64748b; }
+
+textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #000; resize: vertical; }
+.hero-card { background: linear-gradient(135deg, #0f4c81 0%, #1a6fd4 100%); color: #fff; border-radius: 16px; padding: 26px; margin-bottom: 18px; box-shadow: 0 8px 24px #1a6fd429; }
+.hero-card .muted { color: #e2e8f0; }
+.hero-card .panel-tag { color: #bfdbfe; }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+.hero-btn { background: #fff; color: #0f4c81; padding: 12px 22px; border-radius: 10px; }
+.hero-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 20px; }
+.info-box { background: #ffffff1c; border: 1px solid #ffffff33; border-radius: 12px; padding: 12px 14px; }
+.info-box b { display: block; font-size: 15px; }
+.info-box span { font-size: 13px; opacity: .9; }
+.dir-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { background: #eff6ff; color: #1e40af; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.news-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; background: #f8fafc; }
+.news-card h3 { margin: 6px 0 8px; font-size: 17px; }
+.news-card p { margin: 0; color: #334155; }
+.news-date { color: #64748b; font-weight: 600; }
+.news-form { margin-bottom: 16px; }
