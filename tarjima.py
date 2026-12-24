@@ -4,6 +4,9 @@ from flask import request
 TILLAR = {"uz": "O'zbek", "ru": "Русский", "en": "English"}
 
 T = {
+ "Xush kelibsiz!": ("Добро пожаловать!", "Welcome!"),
+ "Ko'rsatish": ("Показать", "Show"),
+ "Yashirish": ("Скрыть", "Hide"),
  # menyu
  "Bosh sahifa": ("Главная", "Home"),
  "Biz haqimizda": ("О нас", "About us"),

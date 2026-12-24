@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Guruhlarim{% endblock %}
+{% block title %}{{ _("Guruhlarim") }}{% endblock %}
 {% block body %}
 <div class="panel-banner panel-teacher">
   <div>
-    <span class="panel-tag">O'qituvchi paneli</span>
-    <h2>Guruhlarim</h2>
-    <p class="muted">Fan: <b>{{ g.user.fan }}</b> · Oylik jurnalni ochish uchun guruhni tanlang.</p>
+    <span class="panel-tag">{{ _("O'qituvchi paneli") }}</span>
+    <h2>{{ _("Guruhlarim") }}</h2>
+    <p class="muted">{{ _("Fan") }}: <b>{{ g.user.fan }}</b> · {{ _("Oylik jurnalni ochish uchun guruhni tanlang.") }}</p>
   </div>
   <div class="mini-stats">
-    <div><b>{{ groups|length }}</b><small>Biriktirilgan guruh</small></div>
+    <div><b>{{ groups|length }}</b><small>{{ _("Biriktirilgan guruh") }}</small></div>
   </div>
 </div>
 <div class="grid">
   {% for r in groups %}
   <a class="card tile" href="{{ url_for('journal', gid=r.id) }}">
-    <b>{{ r.raqam }}</b><span>{{ r.yonalish }}</span><small>{{ r.soni }} o'quvchi · Jurnalni ochish →</small>
+    <b>{{ r.raqam }}</b><span>{{ _(r.yonalish) }}</span><small>{{ r.soni }} {{ _("o'quvchi") }} · {{ _("Jurnalni ochish") }} →</small>
   </a>
-  {% else %}<p class="muted">Sizga hali guruh biriktirilmagan.</p>{% endfor %}
+  {% else %}<p class="muted">{{ _("Sizga hali guruh biriktirilmagan.") }}</p>{% endfor %}
 </div>
 {% endblock %}

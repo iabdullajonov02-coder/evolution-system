@@ -1,50 +1,50 @@
 {% extends "base.html" %}
-{% block title %}Kirish{% endblock %}
+{% block title %}{{ _("Kirish") }}{% endblock %}
 {% block body %}
 <div class="portal-wrap">
-  <p><a href="{{ url_for('home_page') }}">← Texnikum haqida va yangiliklar</a></p>
+  <p><a href="{{ url_for('home_page') }}">← {{ _("Texnikum haqida va yangiliklar") }}</a></p>
   <div class="portal-head">
-    <h1><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Elektron Kundalik" style="width:260px;max-width:100%;border-radius:12px"></h1>
-    <p class="muted">Kirish uchun o'zingizga mos bo'limni tanlang</p>
+    <h1><img src="{{ url_for('static', filename='img/logo.png') }}" alt="{{ _("Elektron Kundalik") }}" style="width:260px;max-width:100%;border-radius:12px"></h1>
+    <p class="muted">{{ _("Kirish uchun o'zingizga mos bo'limni tanlang") }}</p>
   </div>
 
   <div class="role-grid" id="roleGrid">
     <button type="button" class="role-card {{ 'active' if tanlangan_rol=='admin' }}" data-rol="admin">
       <span class="role-badge">1</span>
-      <b>Rahbariyat</b>
-      <small>Guruhlar, yo'nalishlar, o'qituvchi va o'quvchilar boshqaruvi</small>
+      <b>{{ _("Rahbariyat") }}</b>
+      <small>{{ _("Guruhlar, yo'nalishlar, o'qituvchi va o'quvchilar boshqaruvi") }}</small>
     </button>
     <button type="button" class="role-card {{ 'active' if tanlangan_rol=='teacher' }}" data-rol="teacher">
       <span class="role-badge">2</span>
-      <b>O'qituvchi</b>
-      <small>Biriktirilgan guruhlar, oylik jurnal va baholarni saqlash</small>
+      <b>{{ _("O'qituvchi") }}</b>
+      <small>{{ _("Biriktirilgan guruhlar, oylik jurnal va baholarni saqlash") }}</small>
     </button>
     <button type="button" class="role-card {{ 'active' if tanlangan_rol=='student' }}" data-rol="student">
       <span class="role-badge">3</span>
-      <b>O'quvchi</b>
-      <small>Oylik baholar, o'rtacha ko'rsatkich va qoldirilgan darslar</small>
+      <b>{{ _("O'quvchi") }}</b>
+      <small>{{ _("Oylik baholar, o'rtacha ko'rsatkich va qoldirilgan darslar") }}</small>
     </button>
   </div>
 
   <div class="card narrow login {{ 'is-selected' if tanlangan_rol }}" id="loginCard">
     <div class="role-pill" id="activeRoleLabel">
-      {% if tanlangan_rol %}{{ role_labels[tanlangan_rol] }} paneliga kirish{% else %}Bo'limni tanlang{% endif %}
+      {% if tanlangan_rol %}{{ _(role_labels[tanlangan_rol] ~ ' paneliga kirish') }}{% else %}{{ _("Bo'limni tanlang") }}{% endif %}
     </div>
     <form method="post" id="loginForm">
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
       <input type="hidden" name="rol" id="rolInput" value="{{ tanlangan_rol }}">
-      <label>Login <input name="login" required autofocus autocomplete="username" placeholder="Masalan: admin, t12345, s12345"></label>
-      <label>Parol <input name="parol" type="password" required autocomplete="current-password" placeholder="Parolingizni kiriting"></label>
-      <button type="submit">Panelga kirish</button>
+      <label>{{ _("Login") }} <input name="login" required autofocus autocomplete="username" placeholder="{{ _("Masalan: admin, t12345, s12345") }}"></label>
+      <label>{{ _("Parol") }} <input name="parol" type="password" required autocomplete="current-password" placeholder="{{ _("Parolingizni kiriting") }}"></label>
+      <button type="submit">{{ _("Panelga kirish") }}</button>
     </form>
-    <p class="muted">Parolni unutgan bo'lsangiz, rahbariyatga murojaat qiling.</p>
+    <p class="muted">{{ _("Parolni unutgan bo'lsangiz, rahbariyatga murojaat qiling.") }}</p>
   </div>
 </div>
 <script>
 const labels = {
-  admin: "Rahbariyat paneliga kirish",
-  teacher: "O'qituvchi paneliga kirish",
-  student: "O'quvchi paneliga kirish"
+  admin: {{ _("Rahbariyat paneliga kirish")|tojson }},
+  teacher: {{ _("O'qituvchi paneliga kirish")|tojson }},
+  student: {{ _("O'quvchi paneliga kirish")|tojson }}
 };
 const cards = [...document.querySelectorAll('.role-card')];
 const rolInput = document.getElementById('rolInput');

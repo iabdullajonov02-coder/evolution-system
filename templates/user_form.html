@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 {% block body %}
 <div class="card narrow">
-  <h2>{{ "O'qituvchi" if turi=='teacher' else "O'quvchi" }}{{ ' ma\'lumotlari' if user else ' qo\'shish' }}</h2>
+  <h2>{% if turi=='teacher' %}{{ _("O'qituvchi ma'lumotlari") if user else _("O'qituvchi qo'shish") }}{% else %}{{ _("O'quvchi ma'lumotlari") if user else _("O'quvchi qo'shish") }}{% endif %}</h2>
   {% if not groups %}
-    <p>Avval <a href="{{ url_for('admin', tab='groups') }}">guruh qo'shing</a>.</p>
+    <p><a href="{{ url_for('admin', tab='groups') }}">{{ _("Avval guruh qo'shing") }}</a></p>
   {% else %}
   <form method="post">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <label>Familiyasi <input name="familiya" required value="{{ request.form.familiya or (user.familiya if user else '') }}"></label>
-    <label>Ismi <input name="ism" required value="{{ request.form.ism or (user.ism if user else '') }}"></label>
+    <label>{{ _("Familiyasi") }} <input name="familiya" required value="{{ request.form.familiya or (user.familiya if user else '') }}"></label>
+    <label>{{ _("Ismi") }} <input name="ism" required value="{{ request.form.ism or (user.ism if user else '') }}"></label>
     {% if turi=='teacher' %}
-      <label>Fani <input name="fan" required value="{{ request.form.fan or (user.fan if user else '') }}"></label>
-      <fieldset><legend>Dars beradigan guruhlari</legend>
+      <label>{{ _("Fani") }} <input name="fan" required value="{{ request.form.fan or (user.fan if user else '') }}"></label>
+      <fieldset><legend>{{ _("Dars beradigan guruhlari") }}</legend>
         {% for r in groups %}<label class="check"><input type="checkbox" name="guruh" value="{{ r.id }}"
-          {{ 'checked' if r.id in tanlangan }}> {{ r.raqam }} — {{ r.yonalish }}</label>{% endfor %}
+          {{ 'checked' if r.id in tanlangan }}> {{ r.raqam }} — {{ _(r.yonalish) }}</label>{% endfor %}
       </fieldset>
     {% else %}
-      <label>Guruhi va yo'nalishi
-        <select name="guruh" required><option value="">Tanlang</option>
-        {% for r in groups %}<option value="{{ r.id }}" {{ 'selected' if r.id in tanlangan }}>{{ r.raqam }} — {{ r.yonalish }}</option>{% endfor %}
+      <label>{{ _("Guruhi va yo'nalishi") }}
+        <select name="guruh" required><option value="">{{ _("Tanlang") }}</option>
+        {% for r in groups %}<option value="{{ r.id }}" {{ 'selected' if r.id in tanlangan }}>{{ r.raqam }} — {{ _(r.yonalish) }}</option>{% endfor %}
         </select></label>
     {% endif %}
-    <button>Saqlash</button> <a href="{{ url_for('admin', tab=tab) }}">Bekor qilish</a>
+    <button>{{ _("Saqlash") }}</button> <a href="{{ url_for('admin', tab=tab) }}">{{ _("Bekor qilish") }}</a>
   </form>
   {% endif %}
 </div>

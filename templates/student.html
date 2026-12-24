@@ -1,25 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Baholarim{% endblock %}
+{% block title %}{{ _("Baholarim") }}{% endblock %}
 {% block body %}
 <div class="head">
   <div><h2>{{ g.user.familiya }} {{ g.user.ism }}</h2>
-    <p class="muted">{{ group.raqam }}-guruh · {{ group.yonalish }}</p></div>
+    <p class="muted">{{ group.raqam }} {{ _("guruh") }} · {{ _(group.yonalish) }}</p></div>
   <div class="month">
     <a href="?oy={{ oy.oldingi }}">‹</a><b>{{ oy.nom }}</b><a href="?oy={{ oy.keyingi }}">›</a>
   </div>
 </div>
 <div class="grid stats">
-  <div class="card"><small>O'rtacha baho</small><b>{{ umumiy if umumiy is not none else '—' }}</b></div>
-  <div class="card"><small>Baholar soni</small><b>{{ soni }}</b></div>
-  <div class="card"><small>Qoldirilgan darslar</small><b>{{ nb }}</b></div>
+  <div class="card"><small>{{ _("O'rtacha baho") }}</small><b>{{ umumiy if umumiy is not none else '—' }}</b></div>
+  <div class="card"><small>{{ _("Baholar soni") }}</small><b>{{ soni }}</b></div>
+  <div class="card"><small>{{ _("Qoldirilgan darslar") }}</small><b>{{ nb }}</b></div>
 </div>
 <div class="card"><div class="scroll"><table>
-  <tr><th>Fan</th><th>Baholar (ostida sana)</th><th>O'rtacha</th></tr>
+  <tr><th>{{ _("Fan") }}</th><th>{{ _("Baholar (ostida sana)") }}</th><th>{{ _("O'rtacha") }}</th></tr>
   {% for f in fanlar %}
   <tr><td><b>{{ f.nom }}</b><br><small class="muted">{{ f.oqituvchi }}</small></td>
     <td>{% for b, kun in f.baholar %}<span class="badge m{{ b }}">{{ b }}<small>{{ kun }}</small></span>{% else %}<span class="muted">—</span>{% endfor %}</td>
     <td><b>{{ f.ort if f.ort is not none else '—' }}</b></td></tr>
-  {% else %}<tr><td colspan="3" class="muted">Hozircha fanlar yo'q.</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="3" class="muted">{{ _("Hozircha fanlar yo'q.") }}</td></tr>{% endfor %}
 </table></div>
-<p class="muted">N — darsga kelmagan.</p></div>
+<p class="muted">{{ _("N — darsga kelmagan.") }}</p></div>
 {% endblock %}

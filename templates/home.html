@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="uz">
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bosh sahifa · Texnikum kundaligi</title>
+<title>{{ _("Bosh sahifa") }} · {{ _("Texnikum kundaligi") }}</title>
 <link rel="icon" href="{{ url_for('static', filename='img/icon.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon.png') }}">
 <style>
@@ -42,62 +42,53 @@ footer a{display:block}
 </style>
 </head>
 <body>
-<div class="stripe"></div>
-<header><div class="wrap">
-  <div class="logo"><img src="{{ url_for('static', filename='img/icon.png') }}" alt="" width="56" height="56">Elektron Kundalik</div>
-  <nav>
-    <a href="#haqida">Texnikum</a>
-    <a href="#yangiliklar">Yangiliklar</a>
-    <a href="#yordam">Yordam</a>
-    <a class="kirish" href="{{ url_for('login') }}">Kirish</a>
-  </nav>
-</div></header>
+{% include "_navbar.html" %}
 
 <div class="hero" id="hero">
   <div class="wrap">
     <h1 id="title"></h1>
     <p id="text"></p>
-    <a class="more" href="#haqida">Batafsil ma'lumot</a>
+    <a class="more" href="#haqida">{{ _("Batafsil ma'lumot") }}</a>
   </div>
-  <button class="arrow" id="prev" aria-label="Oldingi">‹</button>
-  <button class="arrow" id="next" aria-label="Keyingi">›</button>
+  <button class="arrow" id="prev" aria-label="{{ _("Oldingi") }}">‹</button>
+  <button class="arrow" id="next" aria-label="{{ _("Keyingi") }}">›</button>
 </div>
 <div class="thumbs" id="thumbs"></div>
 
 <section class="info wrap" id="haqida">
-  <h2>Toshkent viloyati Chinoz tumani 2-sonli texnikumi</h2>
+  <h2>{{ _("Toshkent viloyati Chinoz tumani 2-sonli texnikumi") }}</h2>
   <div class="box">
-    <p>Kasbiy ta'lim, zamonaviy ustaxonalar va elektron kundalik tizimi.</p>
-    {% if directions %}<p><b>Yo'nalishlar:</b> {{ directions|map(attribute='nom')|join(', ') }}</p>{% endif %}
+    <p>{{ _("Kasbiy ta'lim, zamonaviy ustaxonalar va elektron kundalik tizimi.") }}</p>
+    {% if directions %}<p><b>{{ _("Yo'nalishlar") }}:</b> {% for d in directions %}{{ _(d.nom) }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
   </div>
 </section>
 
 <section class="info wrap" id="yangiliklar">
-  <h2>Yangiliklar va e'lonlar</h2>
+  <h2>{{ _("Yangiliklar va e'lonlar") }}</h2>
   <div class="grid">
     {% for n in news_list %}
     <article class="box"><small>{{ n.sana }}</small><h3>{{ n.sarlavha }}</h3><p>{{ n.matn }}</p></article>
-    {% else %}<p>Hozircha yangiliklar yo'q.</p>{% endfor %}
+    {% else %}<p>{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endfor %}
   </div>
 </section>
 
-<footer id="yordam"><div class="wrap">
-  <div><b>Texnikum haqida</b><a href="#haqida">Biz haqimizda</a><a href="#yangiliklar">Yangiliklar</a></div>
-  <div><b>Kirish</b>
-    <a href="{{ url_for('login', rol='teacher') }}">O'qituvchilar uchun</a>
-    <a href="{{ url_for('login', rol='student') }}">O'quvchilar uchun</a>
-    <a href="{{ url_for('login', rol='admin') }}">Rahbariyat uchun</a></div>
-  <div><b>Yordam</b>Login yoki parol uchun rahbariyatga murojaat qiling.</div>
+<footer id="aloqa"><div class="wrap">
+  <div><b>{{ _("Texnikum haqida") }}</b><a href="#haqida">{{ _("Biz haqimizda") }}</a><a href="#yangiliklar">{{ _("Yangiliklar") }}</a></div>
+  <div><b>{{ _("Kirish") }}</b>
+    <a href="{{ url_for('login', rol='teacher') }}">{{ _("O'qituvchilar uchun") }}</a>
+    <a href="{{ url_for('login', rol='student') }}">{{ _("O'quvchilar uchun") }}</a>
+    <a href="{{ url_for('login', rol='admin') }}">{{ _("Rahbariyat uchun") }}</a></div>
+  <div><b>{{ _("Aloqa") }}</b>{{ _("Login yoki parol uchun rahbariyatga murojaat qiling.") }}</div>
 </div></footer>
 
 <script>
 // Rasmlar: static/img/ ichiga oqituvchi.jpg, ota-ona.jpg, oquvchi.jpg, rahbar.jpg qo'ying
 const img = "{{ url_for('static', filename='img') }}/";
 const slides = [
-  ["O‘qituvchilarga", "Guruhlaringizga baho qo‘ying va oylik jurnalni bir joyda yuriting.", "oqituvchi.jpg", "👩‍🏫"],
-  ["Ota-onalarga", "Farzandingizning baholari va qoldirgan darslarini uning logini orqali kuzating.", "ota-ona.jpg", "👨‍👩‍👧"],
-  ["O‘quvchilarga", "Fanlar bo‘yicha baholaringiz va o‘rtacha ko‘rsatkichingizni ko‘ring.", "oquvchi.jpg", "🎓"],
-  ["Rahbariyatga", "Guruhlar, o‘qituvchilar va o‘quvchilarni boshqaring.", "rahbar.jpg", "🏫"]
+  [{{ _("O'qituvchilarga")|tojson }}, {{ _("Guruhlaringizga baho qo'ying va oylik jurnalni bir joyda yuriting.")|tojson }}, "oqituvchi.jpg", "👩‍🏫"],
+  [{{ _("Ota-onalarga")|tojson }}, {{ _("Farzandingizning baholari va qoldirgan darslarini uning logini orqali kuzating.")|tojson }}, "ota-ona.jpg", "👨‍👩‍👧"],
+  [{{ _("O'quvchilarga")|tojson }}, {{ _("Fanlar bo'yicha baholaringiz va o'rtacha ko'rsatkichingizni ko'ring.")|tojson }}, "oquvchi.jpg", "🎓"],
+  [{{ _("Rahbariyatga")|tojson }}, {{ _("Guruhlar, o'qituvchilar va o'quvchilarni boshqaring.")|tojson }}, "rahbar.jpg", "🏫"]
 ];
 let cur = 0;
 const $ = id => document.getElementById(id);
