@@ -4,6 +4,8 @@ from flask import request
 TILLAR = {"uz": "O'zbek", "ru": "Русский", "en": "English"}
 
 T = {
+ 'Tepaga': ('Наверх', 'Back to top'),
+ 'Yopish': ('Закрыть', 'Close'),
  'Dars jadvali': ('Расписание', 'Timetable'),
  'Hafta kuni': ('День', 'Day'),
  'Juftlik': ('Пара', 'Period'),

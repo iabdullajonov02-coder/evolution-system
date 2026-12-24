@@ -1,0 +1,33 @@
+/* Umumiy bezak va animatsiyalar */
+html{scroll-behavior:smooth}
+.nb{position:sticky;top:0;z-index:50;transition:box-shadow .2s,background .2s}
+.nb.soya{box-shadow:0 6px 24px rgba(6,45,100,.18);background:rgba(231,230,238,.92);backdrop-filter:blur(10px)}
+.nb-menu a{position:relative;padding:4px 0}
+.nb-menu a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;border-radius:3px;background:#2563eb;transform:scaleX(0);transition:transform .2s}
+.nb-menu a:hover::after,.nb-menu a.joriy::after{transform:scaleX(1)}
+.nb-menu a.joriy{color:#2563eb}
+[id]{scroll-margin-top:100px}
+button,.btn,.more{transition:transform .15s,box-shadow .15s,filter .15s}
+button:not(.link):hover,.btn:hover,.more:hover{filter:brightness(1.08);box-shadow:0 6px 16px rgba(6,45,100,.22)}
+button:not(.link):active,.btn:active{transform:scale(.98)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.card{border-radius:16px;box-shadow:0 8px 28px rgba(15,60,120,.09)}
+.tile{transition:transform .2s,box-shadow .2s}
+.tile:hover{transform:translateY(-4px)}
+.tabs a{font-weight:600;transition:background .2s,color .2s}
+.tabs a:not(.on):hover{background:#dbeafe}
+tbody tr:hover td{background-color:#f5f9ff}
+.kirib{opacity:0;transform:translateY(22px)}
+.kirdi{opacity:1;transform:none;transition:opacity .5s,transform .5s}
+.flash{position:relative;padding-right:44px}
+.flash .yopish{position:absolute;right:8px;top:8px;margin:0;width:auto;padding:0 8px;background:none;color:inherit;font-size:20px;line-height:1.3;box-shadow:none}
+.tepaga{position:fixed;right:20px;bottom:20px;z-index:40;width:46px;height:46px;margin:0;padding:0;border:0;border-radius:50%;background:#0f4c81;color:#fff;font-size:20px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.tepaga.korin{opacity:1;visibility:visible}
+.yuklanmoqda{opacity:.65;pointer-events:none}
+.korsat-tugma{display:block;margin:4px 0 0 auto!important;width:auto!important;padding:0!important;background:none!important;color:#0f4c81!important;font-size:12px;font-weight:700;box-shadow:none!important}
+.rasm-korinish{display:block;margin-top:10px;max-width:160px;max-height:160px;border-radius:12px;object-fit:cover}
+.jadval-qidiruv{width:100%;max-width:320px;margin:0 0 10px;box-sizing:border-box}
+.tt tr.hozir td{background:#fef3c7;font-weight:700}
+.tt .kun.bugun{background:#f59e0b;color:#fff}
+@media(max-width:800px){.nb{position:static}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.kirib{opacity:1;transform:none}}
