@@ -11,6 +11,8 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from tarjima import TILLAR, _, til
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("KUNDALIK_DB", os.path.join(BASE, "kundalik.db"))
 OYLAR = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul",
@@ -60,15 +62,10 @@ def _secret_key():
 
 
 app = Flask(__name__)
-app.config.update(
-    SECRET_KEY=_secret_key(),
-    DEBUG=False,
-    SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=True,
-    SESSION_COOKIE_HTTPONLY=True,
-    MAX_FORM_MEMORY_SIZE=2_000_000,
-    MAX_FORM_PARTS=5000
-)
+app.config.update(SECRET_KEY=_secret_key(), SESSION_COOKIE_SAMESITE="Lax",
+                  MAX_FORM_MEMORY_SIZE=2_000_000, MAX_FORM_PARTS=5000)
+
+
 def db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -136,7 +133,23 @@ def csrf_token():
     return session["csrf"]
 
 
-app.jinja_env.globals["csrf_token"] = csrf_token
+app.jinja_env.globals.update(csrf_token=csrf_token, _=_, tillar=TILLAR)
+
+
+@app.context_processor
+def til_context():
+    return {"lang": til()}
+
+
+@app.route("/til/<any(uz,ru,en):kod>")
+def set_lang(kod):
+    keyin = request.args.get("next", "/")
+    # faqat shu saytning ichiga qaytaramiz
+    if not keyin.startswith("/") or keyin.startswith("//") or "\\" in keyin:
+        keyin = "/"
+    javob = redirect(keyin.rstrip("?"))
+    javob.set_cookie("til", kod, max_age=365 * 24 * 3600, samesite="Lax")
+    return javob
 
 
 @app.before_request
@@ -154,7 +167,7 @@ def before():
         else:
             session.clear()
     if (g.user and g.user["almashtirsin"]
-            and request.endpoint not in ("parol", "logout", "static")):
+            and request.endpoint not in ("parol", "logout", "static", "set_lang")):
         return redirect(url_for("parol"))
 
 
@@ -209,13 +222,13 @@ def login():
         key = (request.remote_addr, name)
         soni, vaqt = XATOLAR.get(key, (0, 0))
         if soni >= 5 and time.time() - vaqt < 300:
-            flash("Juda ko'p urinish. 5 daqiqadan so'ng qayta urinib ko'ring.", "xato")
+            flash(_("Juda ko'p urinish. 5 daqiqadan so'ng qayta urinib ko'ring."), "xato")
         else:
             user = one("SELECT * FROM users WHERE login=?", name)
             if user and check_password_hash(user["parol"], request.form.get("parol", "")):
                 if rol_talab and user["rol"] != rol_talab:
-                    flash(f"Bu login {ROLE_LABELS[user['rol']]} bo'limiga tegishli. "
-                          f"Iltimos, {ROLE_LABELS[user['rol']]} bo'limini tanlang.", "xato")
+                    flash(_("Bu login {r} bo'limiga tegishli. Iltimos, {r} bo'limini tanlang.")
+                          .format(r=_(ROLE_LABELS[user["rol"]])), "xato")
                 else:
                     XATOLAR.pop(key, None)
                     session.clear()
@@ -223,7 +236,7 @@ def login():
                     return redirect(url_for("login"))
             else:
                 XATOLAR[key] = (1 if time.time() - vaqt >= 300 else soni + 1, time.time())
-                flash("Login yoki parol noto'g'ri.", "xato")
+                flash(_("Login yoki parol noto'g'ri."), "xato")
     return render_template("login.html", tanlangan_rol=tanlangan_rol, role_labels=ROLE_LABELS)
 
 
@@ -241,16 +254,16 @@ def parol():
         eski = request.form.get("eski", "")
         yangi = request.form.get("yangi", "")
         if not check_password_hash(g.user["parol"], eski):
-            flash("Joriy parol noto'g'ri.", "xato")
+            flash(_("Joriy parol noto'g'ri."), "xato")
         elif len(yangi) < 6 or yangi == eski:
-            flash("Yangi parol kamida 6 belgi va eskisidan farqli bo'lsin.", "xato")
+            flash(_("Yangi parol kamida 6 belgi va eskisidan farqli bo'lsin."), "xato")
         elif yangi != request.form.get("takror"):
-            flash("Parollar bir xil emas.", "xato")
+            flash(_("Parollar bir xil emas."), "xato")
         else:
             h = generate_password_hash(yangi)
             run("UPDATE users SET parol=?, almashtirsin=0 WHERE id=?", h, g.user["id"])
             session["ph"] = h[-16:]
-            flash("Parol o'zgartirildi.", "ok")
+            flash(_("Parol o'zgartirildi."), "ok")
             return redirect(url_for("login"))
     return render_template("parol.html")
 
@@ -299,11 +312,11 @@ def news_add():
     matn = request.form.get("matn", "").strip()
     sana = request.form.get("sana", "").strip() or date.today().isoformat()
     if not sarlavha or not matn:
-        flash("Yangilik sarlavhasi va matnini kiriting.", "xato")
+        flash(_("Yangilik sarlavhasi va matnini kiriting."), "xato")
     else:
         run("INSERT INTO news(sarlavha, matn, sana, muallif_id) VALUES(?,?,?,?)",
             sarlavha, matn, sana, g.user["id"])
-        flash("Yangilik qo'shildi.", "ok")
+        flash(_("Yangilik qo'shildi."), "ok")
     return redirect(url_for("admin", tab="news"))
 
 
@@ -311,7 +324,7 @@ def news_add():
 @rol("admin")
 def news_delete(nid):
     run("DELETE FROM news WHERE id=?", nid)
-    flash("Yangilik o'chirildi.", "ok")
+    flash(_("Yangilik o'chirildi."), "ok")
     return redirect(url_for("admin", tab="news"))
 
 
@@ -320,12 +333,12 @@ def news_delete(nid):
 def direction_add():
     nom = " ".join(request.form.get("nom", "").split())
     if not nom:
-        flash("Yo'nalish nomini kiriting.", "xato")
+        flash(_("Yo'nalish nomini kiriting."), "xato")
     elif any(r["nom"].lower() == nom.lower() for r in q("SELECT nom FROM directions")):
-        flash("Bunday yo'nalish allaqachon bor.", "xato")
+        flash(_("Bunday yo'nalish allaqachon bor."), "xato")
     else:
         run("INSERT INTO directions(nom) VALUES(?)", nom)
-        flash(f"Yo'nalish qo'shildi: {nom}", "ok")
+        flash(_("Yo'nalish qo'shildi: {n}").format(n=nom), "ok")
     return redirect(url_for("admin", tab="directions"))
 
 
@@ -334,10 +347,10 @@ def direction_add():
 def direction_delete(did):
     if one("""SELECT 1 FROM groups gr JOIN directions d ON d.nom=gr.yonalish
               WHERE d.id=?""", did):
-        flash("Bu yo'nalishda guruhlar bor, o'chirib bo'lmaydi.", "xato")
+        flash(_("Bu yo'nalishda guruhlar bor, o'chirib bo'lmaydi."), "xato")
     else:
         run("DELETE FROM directions WHERE id=?", did)
-        flash("Yo'nalish o'chirildi.", "ok")
+        flash(_("Yo'nalish o'chirildi."), "ok")
     return redirect(url_for("admin", tab="directions"))
 
 
@@ -347,14 +360,14 @@ def group_add():
     raqam = request.form.get("raqam", "").strip()
     yonalish = request.form.get("yonalish", "").strip()
     if not raqam or not yonalish:
-        flash("Guruh raqamini kiriting va yo'nalishni tanlang.", "xato")
+        flash(_("Guruh raqamini kiriting va yo'nalishni tanlang."), "xato")
     elif not one("SELECT 1 FROM directions WHERE nom=?", yonalish):
-        flash("Yo'nalishni ro'yxatdan tanlang.", "xato")
+        flash(_("Yo'nalishni ro'yxatdan tanlang."), "xato")
     elif one("SELECT 1 FROM groups WHERE raqam=?", raqam):
-        flash("Bunday guruh allaqachon bor.", "xato")
+        flash(_("Bunday guruh allaqachon bor."), "xato")
     else:
         run("INSERT INTO groups(raqam,yonalish) VALUES(?,?)", raqam, yonalish)
-        flash(f"{raqam}-guruh qo'shildi.", "ok")
+        flash(_("{n}-guruh qo'shildi.").format(n=raqam), "ok")
     return redirect(url_for("admin", tab="groups"))
 
 
@@ -362,10 +375,10 @@ def group_add():
 @rol("admin")
 def group_delete(gid):
     if one("SELECT 1 FROM users WHERE group_id=?", gid):
-        flash("Guruhda o'quvchilar bor. Avval ularni ko'chiring yoki o'chiring.", "xato")
+        flash(_("Guruhda o'quvchilar bor. Avval ularni ko'chiring yoki o'chiring."), "xato")
     else:
         run("DELETE FROM groups WHERE id=?", gid)
-        flash("Guruh o'chirildi.", "ok")
+        flash(_("Guruh o'chirildi."), "ok")
     return redirect(url_for("admin", tab="groups"))
 
 
@@ -388,19 +401,19 @@ def user_form(turi, uid=None):
         gids = [i for i in request.form.getlist("guruh", type=int) if i in ids]
         group_id = gids[0] if turi == "student" and gids else None
         if not ism or not familiya or not gids or (turi == "teacher" and not fan):
-            flash("Barcha maydonlarni to'ldiring va guruhni tanlang.", "xato")
+            flash(_("Barcha maydonlarni to'ldiring va guruhni tanlang."), "xato")
         else:
             if user:
                 run("UPDATE users SET ism=?, familiya=?, fan=?, group_id=? WHERE id=?",
                     ism, familiya, fan, group_id, uid)
-                flash("Saqlandi.", "ok")
+                flash(_("Saqlandi."), "ok")
             else:
                 login_, p = yangi_login("t" if turi == "teacher" else "s"), yangi_parol()
                 uid = run("""INSERT INTO users(login,parol,rol,ism,familiya,fan,group_id)
                              VALUES(?,?,?,?,?,?,?)""", login_, generate_password_hash(p),
                           turi, ism, familiya, fan, group_id).lastrowid
-                flash(f"{familiya} {ism} qo'shildi. Login: {login_}  Parol: {p}  "
-                      "(yozib oling, parol qayta ko'rsatilmaydi)", "muhim")
+                flash(_("{f} {i} qo'shildi. Login: {l}  Parol: {p}  (yozib oling, parol qayta ko'rsatilmaydi)")
+                      .format(f=familiya, i=ism, l=login_, p=p), "muhim")
             if turi == "teacher":
                 run("DELETE FROM teacher_groups WHERE teacher_id=?", uid)
                 for i in gids:
@@ -422,11 +435,11 @@ def user_action(uid, amal):
         p = yangi_parol()
         run("UPDATE users SET parol=?, almashtirsin=1 WHERE id=?",
             generate_password_hash(p), uid)
-        flash(f"{user['familiya']} {user['ism']}. Login: {user['login']}  "
-              f"Yangi parol: {p}", "muhim")
+        flash(_("{f} {i}. Login: {l}  Yangi parol: {p}").format(
+            f=user["familiya"], i=user["ism"], l=user["login"], p=p), "muhim")
     else:
         run("DELETE FROM users WHERE id=?", uid)
-        flash("O'chirildi.", "ok")
+        flash(_("O'chirildi."), "ok")
     return redirect(url_for("admin", tab=user["rol"] + "s"))
 
 
@@ -442,7 +455,7 @@ def oy_tanlash():
         yil, oy = bugun.year, bugun.month
     oldingi = (yil - (oy == 1), 12 if oy == 1 else oy - 1)
     keyingi = (yil + (oy == 12), 1 if oy == 12 else oy + 1)
-    return {"yil": yil, "oy": oy, "nom": f"{OYLAR[oy - 1]} {yil}",
+    return {"yil": yil, "oy": oy, "nom": f"{_(OYLAR[oy - 1])} {yil}",
             "key": f"{yil}-{oy:02d}",
             "oldingi": "%d-%02d" % oldingi, "keyingi": "%d-%02d" % keyingi}
 
@@ -475,7 +488,7 @@ def journal(gid):
     for d in range(1, oxirgi + 1):
         sana = date(oy["yil"], oy["oy"], d)
         if sana.weekday() != 6:  # yakshanba yo'q
-            kunlar.append({"d": d, "iso": sana.isoformat(), "hafta": KUNLAR[sana.weekday()],
+            kunlar.append({"d": d, "iso": sana.isoformat(), "hafta": _(KUNLAR[sana.weekday()]),
                            "kelajak": sana > bugun, "bugun": sana == bugun})
 
     if request.method == "POST":
@@ -486,7 +499,7 @@ def journal(gid):
             if not nom.startswith("b_"):
                 continue
             try:
-                _, sid, sana = nom.split("_")
+                _prefiks, sid, sana = nom.split("_")
                 sid = int(sid)
             except ValueError:
                 continue
@@ -510,9 +523,9 @@ def journal(gid):
                 continue
             soni += 1
         db().commit()
-        flash(f"Saqlandi: {soni} ta o'zgarish.", "ok")
+        flash(_("Saqlandi: {n} ta o'zgarish.").format(n=soni), "ok")
         if xato:
-            flash(f"{xato} ta katak saqlanmadi. Faqat 2, 3, 4, 5 yoki N yoziladi.", "xato")
+            flash(_("{n} ta katak saqlanmadi. Faqat 2, 3, 4, 5 yoki N yoziladi.").format(n=xato), "xato")
         return redirect(url_for("journal", gid=gid, oy=oy["key"]))
 
     baholar = {}
@@ -557,4 +570,4 @@ if __name__ == "__main__":
         from waitress import serve
         serve(app, host="0.0.0.0", port=port)
     except ImportError:
-        serve(app, host="0.0.0.0", port=port)
+        app.run(host="0.0.0.0", port=port)
