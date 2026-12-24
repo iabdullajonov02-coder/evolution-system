@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Dars jadvali") }}{% endblock %}
+{% block body %}
+<style>
+.te{min-width:760px}
+.te input{width:100%;box-sizing:border-box;padding:7px 9px}
+.te td,.te th{padding:4px 6px}
+.times{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:16px}
+.times div{display:flex;align-items:center;gap:6px}
+.times input{padding:6px}
+</style>
+<p><a href="{{ url_for('admin') }}">← {{ _("Boshqaruv") }}</a></p>
+<div class="card">
+  <h2>{{ _("Dars jadvali") }}</h2>
+  {% if not group %}
+    <p><a href="{{ url_for('admin', tab='groups') }}">{{ _("Avval guruh qo'shing") }}</a></p>
+  {% else %}
+  <form class="row">
+    <select name="guruh" aria-label="{{ _('Guruh') }}">
+      {% for r in groups %}<option value="{{ r.id }}" {{ 'selected' if r.id == group.id }}>{{ r.raqam }} — {{ _(r.yonalish) }}</option>{% endfor %}
+    </select>
+    <button>{{ _("Ochish") }}</button>
+  </form>
+  {% if not bor %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="amal" value="namuna">
+    <p class="muted">{{ _("Bu guruhda jadval yo'q.") }}</p>
+    <button>{{ _("Namuna (1-26 guruh) jadvalini to'ldirish") }}</button>
+  </form>
+  {% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <h3>{{ _("Dars vaqtlari (barcha guruhlar uchun)") }}</h3>
+    <div class="times">
+      {% for j, nom in rim.items() %}<div><b>{{ nom }}</b>
+        <input type="time" name="boshi_{{ j }}" value="{{ vaqt[j].boshi }}" required aria-label="{{ _('Boshlanishi') }}">
+        <input type="time" name="oxiri_{{ j }}" value="{{ vaqt[j].oxiri }}" required aria-label="{{ _('Tugashi') }}">
+        <input name="tanaffus_{{ j }}" value="{{ vaqt[j].tanaffus }}" size="3" aria-label="{{ _('Tanaffus') }}" placeholder="{{ _('Tanaffus') }}">
+      </div>{% endfor %}
+    </div>
+    {% for k in kunlar %}
+    <h3>{{ _(k.nom) }}</h3>
+    <div class="scroll"><table class="te">
+      <tr><th>{{ _("Juftlik") }}</th><th style="width:45%">{{ _("Fan nomi") }}</th><th style="width:14%">{{ _("Auditoriya") }}</th><th>{{ _("O'qituvchi") }}</th></tr>
+      {% for r in k.qatorlar %}<tr><td>{{ rim[r.juft] }}</td>
+        <td><input name="fan_{{ k.kun }}_{{ r.juft }}" value="{{ r.dars[0] }}" maxlength="150"></td>
+        <td><input name="xona_{{ k.kun }}_{{ r.juft }}" value="{{ r.dars[1] }}" maxlength="150"></td>
+        <td><input name="oqit_{{ k.kun }}_{{ r.juft }}" value="{{ r.dars[2] }}" maxlength="150"></td></tr>{% endfor %}
+    </table></div>
+    {% endfor %}
+    <button>{{ _("Saqlash") }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

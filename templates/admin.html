@@ -16,6 +16,7 @@
   {% for k, n in [('students',"O'quvchilar"),('teachers',"O'qituvchilar"),('groups','Guruhlar'),('directions',"Yo'nalishlar"),('news','Yangiliklar'),('messages','Xabarlar')] %}
   <a href="{{ url_for('admin', tab=k) }}" class="{{ 'on' if tab==k }}">{{ _(n) }}</a>
   {% endfor %}
+  <a href="{{ url_for('timetable_edit') }}">{{ _("Dars jadvali") }}</a>
 </nav>
 <div class="card">
 {% if tab == 'groups' %}

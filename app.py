@@ -12,6 +12,7 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    send_from_directory, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import jadval
 from tarjima import TILLAR, _, til
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -123,6 +124,7 @@ def init_db():
     """Bazani yaratadi. Birinchi marta admin parolini konsolga chiqaradi."""
     with app.app_context():
         db().executescript(SCHEMA)
+        db().executescript(jadval.SCHEMA)
         # eski bazaga rasm ustuni qo'shiladi
         if not any(r["name"] == "rasm" for r in q("PRAGMA table_info(news)")):
             run("ALTER TABLE news ADD COLUMN rasm TEXT")
@@ -763,6 +765,9 @@ def student():
                            umumiy=ortacha(r["baho"] for r in rows),
                            soni=sum(r["baho"] != "N" for r in rows),
                            nb=sum(r["baho"] == "N" for r in rows))
+
+
+jadval.register(app, q, one, db, rol)
 
 
 if __name__ == "__main__":

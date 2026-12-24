@@ -105,3 +105,18 @@ textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #cb
 .news-card p { margin: 0; color: #334155; }
 .news-date { color: #64748b; font-weight: 600; }
 .news-form { margin-bottom: 16px; }
+
+/* Yozilayotgan matn har doim aniq ko'rinsin (barcha sahifalar) */
+:root { color-scheme: light; }
+input:not(.m), textarea, select, option {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  caret-color: #111827;
+  opacity: 1;
+}
+input::placeholder, textarea::placeholder { color: #6b7280; -webkit-text-fill-color: #6b7280; opacity: 1; }
+/* brauzer o'zi to'ldirgan (saqlangan login/parol) maydonlar */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #111827 !important;
+  box-shadow: 0 0 0 100px #f1f3f5 inset;
+}

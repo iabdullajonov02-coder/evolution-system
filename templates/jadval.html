@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Dars jadvali") }}{% endblock %}
+{% block body %}
+<style>
+body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
+.tt-head{color:#fff;text-align:center;margin:12px 0 20px}
+.tt-head h1{color:#fff;margin:0 0 6px;font-size:30px;text-transform:uppercase}
+.tt-head p{margin:0;color:#dbeafe}
+.tt-card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 24px 60px rgba(6,45,100,.35);overflow-x:auto;margin-bottom:32px}
+.tt{min-width:760px;border-collapse:collapse;width:100%}
+.tt th,.tt td{border:1px solid #cbd5e1;text-align:center;padding:9px 8px}
+.tt th{background:#0f4c81;color:#fff;font-size:13px}
+.tt .kun{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#eef2f7;color:#0f4c81;width:42px}
+.tt tbody{border-top:3px solid #0f4c81}
+.tt .kelajak{background:#cfe6a8}
+</style>
+<div class="tt-head">
+  <h1>{{ _("Dars jadvali") }}</h1>
+  <p>{{ group.raqam }} {{ _("guruh") }} · {{ _(group.yonalish) }}</p>
+</div>
+<div class="tt-card">
+{% if bor %}
+  <table class="tt">
+    <thead><tr><th>{{ _("Hafta kuni") }}</th><th>{{ _("Juftlik") }}</th><th>{{ _("Boshlanishi") }}</th><th>{{ _("Fan nomi") }}</th><th>{{ _("Tugashi") }}</th><th>{{ _("Tanaffus") }}</th><th>{{ _("Auditoriya") }}</th><th>{{ _("O'qituvchi") }}</th></tr></thead>
+    {% for k in kunlar %}<tbody>
+      {% for r in k.qatorlar %}<tr>
+        {% if loop.first %}<th class="kun" rowspan="4">{{ _(k.nom) }}</th>{% endif %}
+        <td>{{ rim[r.juft] }}</td><td>{{ vaqt[r.juft].boshi }}</td>
+        {% if r.span %}<td rowspan="{{ r.span }}" class="{{ 'kelajak' if r.dars[0] == 'Kelajak soati' }}">{{ r.dars[0] }}</td>{% endif %}
+        <td>{{ vaqt[r.juft].oxiri }}</td><td>{{ vaqt[r.juft].tanaffus }}</td>
+        {% if r.span %}<td rowspan="{{ r.span }}">{{ r.dars[1] }}</td><td rowspan="{{ r.span }}">{{ r.dars[2] }}</td>{% endif %}
+      </tr>{% endfor %}
+    </tbody>{% endfor %}
+  </table>
+{% else %}
+  <p class="muted">{{ _("Jadval hali kiritilmagan.") }}</p>
+{% endif %}
+</div>
+{% endblock %}

@@ -48,6 +48,7 @@
       {% if g.user.rasm %}<img src="{{ url_for('avatar', v=g.user.rasm) }}" alt="" width="42" height="42" style="border-radius:50%;object-fit:cover">{% endif %}
       <span>{{ g.user.familiya }} {{ g.user.ism }}
         <small>{{ _({'admin':'Administrator','teacher':"O'qituvchi",'student':"O'quvchi"}[g.user.rol]) }}</small></span>
+      {% if g.user.rol == 'student' %}<a class="nb-login" href="{{ url_for('timetable') }}">{{ _('Dars jadvali') }}</a>{% endif %}
       {% if g.user.rol == 'admin' %}<a class="nb-login" href="{{ url_for('parol') }}">{{ _('Parol') }}</a>
       {% else %}<a class="nb-login" href="{{ url_for('profile') }}">{{ _('Profil') }}</a>{% endif %}
       <form method="post" action="{{ url_for('logout') }}">
