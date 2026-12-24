@@ -1,0 +1,28 @@
+
+# Maxfiy fayllar
+secret.key
+.env
+ 
+# Ma'lumotlar bazasi va uning nusxalari
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
+ 
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+ 
+# Loglar va vaqtinchalik fayllar
+*.log
+*.zip
+ 
+# Muharrir va tizim fayllari
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+ 
