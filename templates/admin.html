@@ -4,16 +4,16 @@
 <td class="actions">
   <a href="{{ url_for('user_form', turi=turi, uid=u.id) }}">{{ _("Tahrirlash") }}</a>
   <form method="post" action="{{ url_for('user_action', uid=u.id, amal='parol') }}"
-        onsubmit='return confirm({{ _("Yangi parol berilsinmi?")|tojson }})'>
+        data-savol="{{ _("Yangi parol berilsinmi?") }}" onsubmit="return confirm(this.dataset.savol)">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link">{{ _("Yangi parol") }}</button></form>
   <form method="post" action="{{ url_for('user_action', uid=u.id, amal='ochirish') }}"
-        onsubmit='return confirm({{ _("O'chirilsinmi? Bu amalni qaytarib bo'lmaydi.")|tojson }})'>
+        data-savol="{{ _("O'chirilsinmi? Bu amalni qaytarib bo'lmaydi.") }}" onsubmit="return confirm(this.dataset.savol)">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">{{ _("O'chirish") }}</button></form>
 </td>
 {% endmacro %}
 {% block body %}
 <nav class="tabs">
-  {% for k, n in [('students',"O'quvchilar"),('teachers',"O'qituvchilar"),('groups','Guruhlar'),('directions',"Yo'nalishlar"),('news','Yangiliklar')] %}
+  {% for k, n in [('students',"O'quvchilar"),('teachers',"O'qituvchilar"),('groups','Guruhlar'),('directions',"Yo'nalishlar"),('news','Yangiliklar'),('messages','Xabarlar')] %}
   <a href="{{ url_for('admin', tab=k) }}" class="{{ 'on' if tab==k }}">{{ _(n) }}</a>
   {% endfor %}
 </nav>
@@ -33,7 +33,7 @@
     {% for r in groups %}
     <tr><td><b>{{ r.raqam }}</b></td><td>{{ _(r.yonalish) }}</td><td>{{ r.soni }}</td>
       <td class="actions"><form method="post" action="{{ url_for('group_delete', gid=r.id) }}"
-          onsubmit='return confirm({{ _("Guruh o'chirilsinmi?")|tojson }})'>
+          data-savol="{{ _("Guruh o'chirilsinmi?") }}" onsubmit="return confirm(this.dataset.savol)">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">{{ _("O'chirish") }}</button></form></td></tr>
     {% else %}<tr><td colspan="4" class="muted">{{ _("Avval guruh qo'shing.") }}</td></tr>{% endfor %}
   </table></div>
@@ -49,17 +49,18 @@
     {% for d in directions %}
     <tr><td>{{ _(d.nom) }}</td><td>{{ d.soni }}</td>
       <td class="actions"><form method="post" action="{{ url_for('direction_delete', did=d.id) }}"
-          onsubmit='return confirm({{ _("Yo'nalish o'chirilsinmi?")|tojson }})'>
+          data-savol="{{ _("Yo'nalish o'chirilsinmi?") }}" onsubmit="return confirm(this.dataset.savol)">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">{{ _("O'chirish") }}</button></form></td></tr>
     {% else %}<tr><td colspan="3" class="muted">{{ _("Hozircha yo'nalish yo'q.") }}</td></tr>{% endfor %}
   </table></div>
 {% elif tab == 'news' %}
   <h2>{{ _("Yangiliklar va e'lonlar") }}</h2>
-  <form method="post" action="{{ url_for('news_add') }}" class="news-form">
+  <form method="post" action="{{ url_for('news_add') }}" class="news-form" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <label>{{ _("Sarlavha") }} <input name="sarlavha" required></label>
     <label>{{ _("Matn") }} <textarea name="matn" rows="4" required></textarea></label>
     <label>{{ _("Sana") }} <input type="date" name="sana"></label>
+    <label>{{ _("Rasm (ixtiyoriy)") }} <input type="file" name="rasm" accept="image/jpeg,image/png,image/webp"></label>
     <button>{{ _("Qo'shish") }}</button>
   </form>
   <div class="scroll"><table>
@@ -67,9 +68,21 @@
     {% for n in news_list %}
     <tr><td>{{ n.sana }}</td><td>{{ n.sarlavha }}</td>
       <td class="actions"><form method="post" action="{{ url_for('news_delete', nid=n.id) }}"
-          onsubmit='return confirm({{ _("Yangilik o'chirilsinmi?")|tojson }})'>
+          data-savol="{{ _("Yangilik o'chirilsinmi?") }}" onsubmit="return confirm(this.dataset.savol)">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">{{ _("O'chirish") }}</button></form></td></tr>
     {% else %}<tr><td colspan="3" class="muted">{{ _("Hozircha yangilik yo'q.") }}</td></tr>{% endfor %}
+  </table></div>
+{% elif tab == 'messages' %}
+  <h2>{{ _("Xabarlar") }}</h2>
+  <div class="scroll"><table>
+    <tr><th>{{ _("Sana") }}</th><th>{{ _("Ismingiz") }}</th><th>{{ _("Telefon") }}</th><th>{{ _("Elektron pochta") }}</th><th>{{ _("Matn") }}</th><th></th></tr>
+    {% for m in messages %}
+    <tr><td>{{ m.sana }}</td><td>{{ m.ism }}</td><td>{{ m.telefon }}</td><td>{{ m.pochta or '—' }}</td>
+      <td style="white-space:pre-wrap;min-width:220px">{{ m.matn }}</td>
+      <td class="actions"><form method="post" action="{{ url_for('message_delete', mid=m.id) }}"
+          data-savol="{{ _("O'chirilsinmi? Bu amalni qaytarib bo'lmaydi.") }}" onsubmit="return confirm(this.dataset.savol)">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">{{ _("O'chirish") }}</button></form></td></tr>
+    {% else %}<tr><td colspan="6" class="muted">{{ _("Hozircha xabar yo'q.") }}</td></tr>{% endfor %}
   </table></div>
 {% elif tab == 'teachers' %}
   <div class="head"><h2>{{ _("O'qituvchilar") }}</h2>

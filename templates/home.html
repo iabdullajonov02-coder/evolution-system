@@ -65,15 +65,13 @@ footer a{display:block}
 
 <section class="info wrap" id="yangiliklar">
   <h2>{{ _("Yangiliklar va e'lonlar") }}</h2>
-  <div class="grid">
-    {% for n in news_list %}
-    <article class="box"><small>{{ n.sana }}</small><h3>{{ n.sarlavha }}</h3><p>{{ n.matn }}</p></article>
-    {% else %}<p>{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endfor %}
-  </div>
+  {% include "_news_cards.html" %}
+  {% if news_list %}<p style="text-align:center;margin-top:18px"><a href="{{ url_for('news_page') }}" style="color:#0f4c81;font-weight:700">{{ _("Barcha yangiliklar") }} →</a></p>
+  {% else %}<p>{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endif %}
 </section>
 
 <footer id="aloqa"><div class="wrap">
-  <div><b>{{ _("Texnikum haqida") }}</b><a href="#haqida">{{ _("Biz haqimizda") }}</a><a href="#yangiliklar">{{ _("Yangiliklar") }}</a></div>
+  <div><b>{{ _("Texnikum haqida") }}</b><a href="#haqida">{{ _("Biz haqimizda") }}</a><a href="{{ url_for('news_page') }}">{{ _("Yangiliklar") }}</a></div>
   <div><b>{{ _("Kirish") }}</b>
     <a href="{{ url_for('login', rol='teacher') }}">{{ _("O'qituvchilar uchun") }}</a>
     <a href="{{ url_for('login', rol='student') }}">{{ _("O'quvchilar uchun") }}</a>
@@ -81,15 +79,18 @@ footer a{display:block}
   <div><b>{{ _("Aloqa") }}</b>{{ _("Login yoki parol uchun rahbariyatga murojaat qiling.") }}</div>
 </div></footer>
 
-<script>
-// Rasmlar: static/img/ ichiga oqituvchi.jpg, ota-ona.jpg, oquvchi.jpg, rahbar.jpg qo'ying
-const img = "{{ url_for('static', filename='img') }}/";
-const slides = [
+<script type="application/json" id="slides-data">
+[
   [{{ _("O'qituvchilarga")|tojson }}, {{ _("Guruhlaringizga baho qo'ying va oylik jurnalni bir joyda yuriting.")|tojson }}, "oqituvchi.jpg", "👩‍🏫"],
   [{{ _("Ota-onalarga")|tojson }}, {{ _("Farzandingizning baholari va qoldirgan darslarini uning logini orqali kuzating.")|tojson }}, "ota-ona.jpg", "👨‍👩‍👧"],
   [{{ _("O'quvchilarga")|tojson }}, {{ _("Fanlar bo'yicha baholaringiz va o'rtacha ko'rsatkichingizni ko'ring.")|tojson }}, "oquvchi.jpg", "🎓"],
   [{{ _("Rahbariyatga")|tojson }}, {{ _("Guruhlar, o'qituvchilar va o'quvchilarni boshqaring.")|tojson }}, "rahbar.jpg", "🏫"]
-];
+]
+</script>
+<script>
+// Rasmlar: static/img/ ichiga oqituvchi.jpg, ota-ona.jpg, oquvchi.jpg, rahbar.jpg qo'ying
+const img = "{{ url_for('static', filename='img') }}/";
+const slides = JSON.parse(document.getElementById("slides-data").textContent);
 let cur = 0;
 const $ = id => document.getElementById(id);
 const thumbs = slides.map(([name, , file, icon], i) => {

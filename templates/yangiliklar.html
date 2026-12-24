@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Yangiliklar") }}{% endblock %}
+{% block body %}
+<style>
+body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
+.nw-head{color:#fff;margin:16px 0 24px}
+.nw-head h1{color:#fff;font-size:34px;margin:0 0 6px}
+.nw-head p{color:#dbeafe;margin:0}
+</style>
+<div class="nw-head">
+  <h1>{{ _("Yangiliklar va e'lonlar") }}</h1>
+  <p>{{ _("Texnikum hayotidagi so'nggi voqealar va e'lonlar") }}</p>
+</div>
+{% include "_news_cards.html" %}
+{% if not news_list %}<p style="color:#fff">{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endif %}
+{% endblock %}

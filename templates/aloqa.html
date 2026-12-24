@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Aloqa") }}{% endblock %}
+{% block body %}
+<style>
+body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
+.ct-head{color:#fff;text-align:center;margin:16px 0 28px}
+.ct-head h1{color:#fff;font-size:34px;margin:0 0 8px}
+.ct-head p{color:#dbeafe;margin:0}
+.ct{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);max-width:940px;margin:0 auto 32px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(6,45,100,.35)}
+.ct-info{position:relative;overflow:hidden;background:linear-gradient(160deg,#1f74c4,#08427f);color:#fff;padding:32px 28px 140px}
+.ct-info::after{content:"";position:absolute;width:220px;height:220px;right:-60px;bottom:-80px;border-radius:50%;background:rgba(255,255,255,.12)}
+.ct-item{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.18);overflow-wrap:anywhere}
+.ct-item:last-child{border:0}
+.ct-item svg{width:24px;height:24px;flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ct-item b{display:block;margin-bottom:4px}
+.ct-item a,.ct-item span{color:#dbeafe;text-decoration:none;font-size:14px}
+.ct-form{padding:32px}
+.ct-form h2{margin:0 0 12px;font-size:22px;color:#222}
+.ct-form input,.ct-form textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:14px;font:inherit;background:#f1f3f5;border:2px solid transparent;border-radius:8px;outline:0}
+.ct-form input:focus,.ct-form textarea:focus{border-color:#0f4c81}
+.ct-form textarea{resize:vertical;min-height:120px}
+.ct-form button{width:100%;padding:14px;background:#0f4c81;border-radius:8px;font-size:16px}
+@media(max-width:720px){.ct{grid-template-columns:minmax(0,1fr)}.ct-info{padding:16px 24px 24px}.ct-form{padding:24px 20px}}
+</style>
+
+<div class="ct-head">
+  <h1>{{ _("Biz bilan bog'laning") }}</h1>
+  <p>{{ _("Savollaringiz yoki takliflaringiz bo'lsa, biz bilan bog'lanishingiz mumkin.") }}</p>
+</div>
+
+<div class="ct">
+  <div class="ct-info">
+    <div class="ct-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/></svg>
+      <div><b>{{ _("Telefon") }}</b><a href="tel:{{ aloqa.telefon|replace(' ', '') }}">{{ aloqa.telefon }}</a></div>
+    </div>
+    <div class="ct-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <div><b>{{ _("Elektron pochta") }}</b><a href="mailto:{{ aloqa.pochta }}">{{ aloqa.pochta }}</a></div>
+    </div>
+    <div class="ct-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg>
+      <div><b>{{ _("Manzil") }}</b><span>{{ _(aloqa.manzil) }}</span></div>
+    </div>
+  </div>
+
+  <form method="post" class="ct-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <h2>{{ _("Bizga xabar yuboring") }}</h2>
+    <input name="ism" value="{{ forma.ism }}" maxlength="80" required placeholder="{{ _('Ismingiz') }}" aria-label="{{ _('Ismingiz') }}">
+    <input name="telefon" type="tel" value="{{ forma.telefon }}" maxlength="30" required placeholder="{{ _('Telefon raqamingiz') }}" aria-label="{{ _('Telefon raqamingiz') }}">
+    <input name="pochta" type="email" value="{{ forma.pochta }}" maxlength="120" placeholder="{{ _('Elektron pochtangiz') }}" aria-label="{{ _('Elektron pochtangiz') }}">
+    <textarea name="matn" maxlength="2000" required placeholder="{{ _('Xabaringizni yozing...') }}" aria-label="{{ _('Xabaringizni yozing...') }}">{{ forma.matn }}</textarea>
+    <button>{{ _("Yuborish") }}</button>
+  </form>
+</div>
+{% endblock %}

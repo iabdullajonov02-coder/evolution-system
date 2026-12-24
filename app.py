@@ -1,6 +1,7 @@
 """Texnikum elektron kundaligi. Ishga tushirish: python app.py"""
 import calendar
 import os
+import re
 import secrets
 import sqlite3
 import time
@@ -8,7 +9,7 @@ from datetime import date
 from functools import wraps
 
 from flask import (Flask, abort, flash, g, redirect, render_template, request,
-                   session, url_for)
+                   send_from_directory, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from tarjima import TILLAR, _, til
@@ -21,6 +22,10 @@ KUNLAR = ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"]
 BELGILAR = ("2", "3", "4", "5", "N")  # N = darsga kelmadi
 YONALISHLAR = ["Raqamli texnologiyalar", "3D dizayn", "Elektrik", "Svarchik",
                "Tikuvchi", "Kassir", "Avto"]
+
+# Aloqa sahifasidagi ma'lumotlar - o'zingiznikiga almashtiring
+ALOQA = {"telefon": "+998 XX XXX XX XX", "pochta": "info@example.uz",
+         "manzil": "Toshkent viloyati, Chinoz tumani, 2-sonli texnikum"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(
@@ -43,6 +48,10 @@ CREATE TABLE IF NOT EXISTS grades(
   teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
   fan TEXT NOT NULL, sana TEXT NOT NULL, baho TEXT NOT NULL,
   UNIQUE(student_id, fan, sana));
+CREATE TABLE IF NOT EXISTS messages(
+  id INTEGER PRIMARY KEY, ism TEXT NOT NULL, telefon TEXT NOT NULL,
+  pochta TEXT, matn TEXT NOT NULL,
+  sana TEXT NOT NULL DEFAULT (datetime('now','localtime')));
 CREATE TABLE IF NOT EXISTS news(
   id INTEGER PRIMARY KEY,
   sarlavha TEXT NOT NULL,
@@ -63,7 +72,11 @@ def _secret_key():
 
 app = Flask(__name__)
 app.config.update(SECRET_KEY=_secret_key(), SESSION_COOKIE_SAMESITE="Lax",
-                  MAX_FORM_MEMORY_SIZE=2_000_000, MAX_FORM_PARTS=5000)
+                  MAX_FORM_MEMORY_SIZE=2_000_000, MAX_FORM_PARTS=5000,
+                  MAX_CONTENT_LENGTH=6 * 1024 * 1024)
+RASM_PAPKA = os.path.join(BASE, "static", "uploads")
+# profil rasmlari static ichida emas: ularni faqat egasi ko'ra oladi
+AVATAR_PAPKA = os.path.join(BASE, "avatars")
 
 
 def db():
@@ -110,8 +123,15 @@ def init_db():
     """Bazani yaratadi. Birinchi marta admin parolini konsolga chiqaradi."""
     with app.app_context():
         db().executescript(SCHEMA)
+        # eski bazaga rasm ustuni qo'shiladi
+        if not any(r["name"] == "rasm" for r in q("PRAGMA table_info(news)")):
+            run("ALTER TABLE news ADD COLUMN rasm TEXT")
         # eski bazadagi guruhlarning yo'nalishlari ro'yxatga qo'shiladi
         run("INSERT OR IGNORE INTO directions(nom) SELECT yonalish FROM groups")
+        if not any(r["name"] == "rasm" for r in q("PRAGMA table_info(users)")):
+            run("ALTER TABLE users ADD COLUMN rasm TEXT")
+        if not any(r["name"] == "tugilgan" for r in q("PRAGMA table_info(users)")):
+            run("ALTER TABLE users ADD COLUMN tugilgan TEXT")
         if not one("PRAGMA user_version")[0]:  # faqat bir marta qo'shiladi
             for nom in YONALISHLAR:
                 run("INSERT OR IGNORE INTO directions(nom) VALUES(?)", nom)
@@ -199,10 +219,100 @@ def home_page():
     if g.user:
         home = {"admin": "admin", "teacher": "teacher", "student": "student"}
         return redirect(url_for(home[g.user["rol"]]))
-    news_list = q("SELECT * FROM news ORDER BY id DESC LIMIT 12")
+    news_list = q("SELECT * FROM news ORDER BY sana DESC, id DESC LIMIT 3")
     directions = q("""SELECT d.*, (SELECT count(*) FROM groups gr
                             WHERE gr.yonalish=d.nom) soni FROM directions d ORDER BY nom""")
     return render_template("home.html", news_list=news_list, directions=directions)
+
+
+YUBORILGAN = {}  # ip -> yuborilgan vaqtlar
+
+
+def sana_matn(iso):
+    """2026-10-21 -> 21-oktabr, 2026 (tanlangan tilda)."""
+    try:
+        d = date.fromisoformat(iso)
+    except ValueError:
+        return iso
+    oy = _(OYLAR[d.month - 1])
+    if til() == "uz":
+        return f"{d.day}-{oy.lower()}, {d.year}"
+    if til() == "ru":
+        oy = oy.lower()
+        oy = oy[:-1] + "я" if oy[-1] in "ьй" else oy + "а"
+    return f"{d.day} {oy} {d.year}"
+
+
+app.jinja_env.globals["sana_matn"] = sana_matn
+
+
+def rasm_ochirish(papka, nom):
+    if nom:
+        try:
+            os.remove(os.path.join(papka, nom))
+        except FileNotFoundError:
+            pass
+
+
+def rasm_saqlash(fayl, papka=None):
+    """Rasmni tekshirib saqlaydi. Rasm bo'lmasa None qaytaradi."""
+    bosh = fayl.stream.read(12)
+    fayl.stream.seek(0)
+    if bosh.startswith(b"\xff\xd8\xff"):
+        tur = "jpg"
+    elif bosh.startswith(b"\x89PNG\r\n"):
+        tur = "png"
+    elif bosh[:4] == b"RIFF" and bosh[8:12] == b"WEBP":
+        tur = "webp"
+    else:
+        return None
+    papka = papka or RASM_PAPKA
+    os.makedirs(papka, exist_ok=True)
+    nom = f"{secrets.token_hex(12)}.{tur}"
+    fayl.save(os.path.join(papka, nom))
+    return nom
+
+
+@app.errorhandler(413)
+def juda_katta(_e):
+    flash(_("Rasm juda katta. 5 MB dan kichik rasm tanlang."), "xato")
+    return redirect(request.path if request.endpoint != "news_add" else url_for("admin", tab="news"))
+
+
+@app.route("/yangiliklar")
+def news_page():
+    return render_template("yangiliklar.html", news_list=q("SELECT * FROM news ORDER BY sana DESC, id DESC"))
+
+
+@app.route("/yangiliklar/<int:nid>")
+def news_detail(nid):
+    yangilik = one("SELECT * FROM news WHERE id=?", nid)
+    if not yangilik:
+        abort(404)
+    boshqa = q("SELECT * FROM news WHERE id!=? ORDER BY sana DESC, id DESC LIMIT 3", nid)
+    return render_template("yangilik.html", n=yangilik, news_list=boshqa)
+
+
+@app.route("/aloqa", methods=["GET", "POST"])
+def contact():
+    forma = {k: request.form.get(k, "").strip() for k in ("ism", "telefon", "pochta", "matn")}
+    if request.method == "POST":
+        hozir = time.time()
+        vaqtlar = [v for v in YUBORILGAN.get(request.remote_addr, []) if hozir - v < 600]
+        if len(vaqtlar) >= 3:
+            flash(_("Juda ko'p xabar. Birozdan so'ng qayta urinib ko'ring."), "xato")
+        elif not forma["ism"] or not forma["telefon"] or not forma["matn"]:
+            flash(_("Ism, telefon va xabar matnini kiriting."), "xato")
+        elif (len(forma["ism"]) > 80 or len(forma["telefon"]) > 30
+              or len(forma["pochta"]) > 120 or len(forma["matn"]) > 2000):
+            flash(_("Matn juda uzun."), "xato")
+        else:
+            run("INSERT INTO messages(ism,telefon,pochta,matn) VALUES(?,?,?,?)",
+                forma["ism"], forma["telefon"], forma["pochta"], forma["matn"])
+            YUBORILGAN[request.remote_addr] = vaqtlar + [hozir]
+            flash(_("Xabaringiz yuborildi. Rahmat!"), "ok")
+            return redirect(url_for("contact"))
+    return render_template("aloqa.html", aloqa=ALOQA, forma=forma)
 
 
 @app.route("/kirish", methods=["GET", "POST"])
@@ -268,6 +378,79 @@ def parol():
     return render_template("parol.html")
 
 
+# ---------- Profil (o'qituvchi va o'quvchi) ----------
+@app.route("/profil", methods=["GET", "POST"])
+def profile():
+    if not g.user:
+        return redirect(url_for("login"))
+    if g.user["rol"] not in ("teacher", "student"):
+        abort(403)
+    uid = g.user["id"]
+    if request.method == "POST":
+        amal = request.form.get("amal")
+        if amal == "rasm":
+            fayl = request.files.get("rasm")
+            nom = rasm_saqlash(fayl, AVATAR_PAPKA) if fayl and fayl.filename else None
+            if not nom:
+                flash(_("Faqat JPG, PNG yoki WEBP rasm yuklang."), "xato")
+            else:
+                run("UPDATE users SET rasm=? WHERE id=?", nom, uid)
+                rasm_ochirish(AVATAR_PAPKA, g.user["rasm"])
+                flash(_("Rasm saqlandi."), "ok")
+        elif amal == "rasm_ochirish":
+            run("UPDATE users SET rasm=NULL WHERE id=?", uid)
+            rasm_ochirish(AVATAR_PAPKA, g.user["rasm"])
+            flash(_("Rasm o'chirildi."), "ok")
+        elif amal == "sana":
+            sana = request.form.get("tugilgan", "").strip()
+            try:
+                togri = not sana or date(1920, 1, 1) <= date.fromisoformat(sana) <= date.today()
+            except ValueError:
+                togri = False
+            if not togri:
+                flash(_("Tug'ilgan sana noto'g'ri."), "xato")
+            else:
+                run("UPDATE users SET tugilgan=? WHERE id=?", sana or None, uid)
+                flash(_("Saqlandi."), "ok")
+        elif not check_password_hash(g.user["parol"], request.form.get("eski", "")):
+            flash(_("Joriy parol noto'g'ri."), "xato")
+        elif amal == "login":
+            yangi = request.form.get("login", "").strip().lower()
+            if not re.fullmatch(r"[a-z0-9_.]{4,20}", yangi):
+                flash(_("Login 4-20 belgi: lotin harflari, raqam, nuqta yoki _."), "xato")
+            elif one("SELECT 1 FROM users WHERE login=? AND id!=?", yangi, uid):
+                flash(_("Bu login band. Boshqasini tanlang."), "xato")
+            else:
+                run("UPDATE users SET login=? WHERE id=?", yangi, uid)
+                flash(_("Login o'zgartirildi."), "ok")
+        elif amal == "parol":
+            yangi = request.form.get("yangi", "")
+            if len(yangi) < 6 or yangi == request.form.get("eski"):
+                flash(_("Yangi parol kamida 6 belgi va eskisidan farqli bo'lsin."), "xato")
+            elif yangi != request.form.get("takror"):
+                flash(_("Parollar bir xil emas."), "xato")
+            else:
+                h = generate_password_hash(yangi)
+                run("UPDATE users SET parol=? WHERE id=?", h, uid)
+                session["ph"] = h[-16:]
+                flash(_("Parol o'zgartirildi."), "ok")
+        return redirect(url_for("profile"))
+    if g.user["rol"] == "student":
+        guruhlar = q("SELECT * FROM groups WHERE id=?", g.user["group_id"])
+    else:
+        guruhlar = q("""SELECT gr.* FROM groups gr JOIN teacher_groups t ON t.group_id=gr.id
+                        WHERE t.teacher_id=? ORDER BY raqam""", uid)
+    return render_template("profil.html", guruhlar=guruhlar,
+                           bugun=date.today().isoformat())
+
+
+@app.route("/profil/rasm")
+def avatar():
+    if not g.user or not g.user["rasm"]:
+        abort(404)
+    return send_from_directory(AVATAR_PAPKA, g.user["rasm"], max_age=0)
+
+
 # ---------- Admin ----------
 @app.route("/admin")
 @rol("admin")
@@ -291,6 +474,7 @@ def admin():
     directions = q("""SELECT d.*, (SELECT count(*) FROM groups gr
                             WHERE gr.yonalish=d.nom) soni FROM directions d ORDER BY nom""")
     news_list = q("SELECT * FROM news ORDER BY id DESC")
+    messages = q("SELECT * FROM messages ORDER BY id DESC")
     panel_stats = {
         "students": len(students),
         "teachers": len(teachers),
@@ -301,7 +485,7 @@ def admin():
     return render_template("admin.html", students=students, teachers=teachers,
                            groups=groups, qidiruv=qidiruv, gid=gid,
                            directions=directions, news_list=news_list,
-                           panel_stats=panel_stats,
+                           panel_stats=panel_stats, messages=messages,
                            tab=request.args.get("tab", "students"))
 
 
@@ -311,11 +495,15 @@ def news_add():
     sarlavha = " ".join(request.form.get("sarlavha", "").split())
     matn = request.form.get("matn", "").strip()
     sana = request.form.get("sana", "").strip() or date.today().isoformat()
+    fayl = request.files.get("rasm")
+    rasm = None
     if not sarlavha or not matn:
         flash(_("Yangilik sarlavhasi va matnini kiriting."), "xato")
+    elif fayl and fayl.filename and not (rasm := rasm_saqlash(fayl)):
+        flash(_("Faqat JPG, PNG yoki WEBP rasm yuklang."), "xato")
     else:
-        run("INSERT INTO news(sarlavha, matn, sana, muallif_id) VALUES(?,?,?,?)",
-            sarlavha, matn, sana, g.user["id"])
+        run("INSERT INTO news(sarlavha, matn, sana, muallif_id, rasm) VALUES(?,?,?,?,?)",
+            sarlavha, matn, sana, g.user["id"], rasm)
         flash(_("Yangilik qo'shildi."), "ok")
     return redirect(url_for("admin", tab="news"))
 
@@ -323,9 +511,23 @@ def news_add():
 @app.post("/admin/yangilik/<int:nid>/ochirish")
 @rol("admin")
 def news_delete(nid):
+    eski = one("SELECT rasm FROM news WHERE id=?", nid)
     run("DELETE FROM news WHERE id=?", nid)
+    if eski and eski["rasm"]:
+        try:
+            os.remove(os.path.join(RASM_PAPKA, eski["rasm"]))
+        except FileNotFoundError:
+            pass
     flash(_("Yangilik o'chirildi."), "ok")
     return redirect(url_for("admin", tab="news"))
+
+
+@app.post("/admin/xabar/<int:mid>/ochirish")
+@rol("admin")
+def message_delete(mid):
+    run("DELETE FROM messages WHERE id=?", mid)
+    flash(_("O'chirildi."), "ok")
+    return redirect(url_for("admin", tab="messages"))
 
 
 @app.post("/admin/yonalish")
@@ -439,6 +641,7 @@ def user_action(uid, amal):
             f=user["familiya"], i=user["ism"], l=user["login"], p=p), "muhim")
     else:
         run("DELETE FROM users WHERE id=?", uid)
+        rasm_ochirish(AVATAR_PAPKA, user["rasm"])
         flash(_("O'chirildi."), "ok")
     return redirect(url_for("admin", tab=user["rol"] + "s"))
 

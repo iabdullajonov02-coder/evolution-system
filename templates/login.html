@@ -1,68 +1,102 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Kirish") }}{% endblock %}
 {% block body %}
-<div class="portal-wrap">
-  <p><a href="{{ url_for('home_page') }}">← {{ _("Texnikum haqida va yangiliklar") }}</a></p>
-  <div class="portal-head">
-    <h1><img src="{{ url_for('static', filename='img/logo.png') }}" alt="{{ _("Elektron Kundalik") }}" style="width:260px;max-width:100%;border-radius:12px"></h1>
-    <p class="muted">{{ _("Kirish uchun o'zingizga mos bo'limni tanlang") }}</p>
-  </div>
+<style>
+.auth{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:940px;min-height:540px;margin:24px auto;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(6,45,100,.35)}
+body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
+.auth-side,.auth-form{min-width:0;box-sizing:border-box}
+.auth-side{position:relative;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:48px}
+.auth-side>i{position:absolute;border-radius:50%;background:linear-gradient(160deg,#1f74c4,#08427f);box-shadow:0 14px 30px rgba(4,40,90,.35)}
+.auth-side .c1{width:680px;height:680px;left:-240px;top:-230px}
+.auth-side .c2{width:190px;height:190px;left:-50px;bottom:-60px}
+.auth-side .c3{width:150px;height:150px;right:30px;bottom:-20px}
+.auth-side div{position:relative;margin-bottom:60px}
+.auth-side h1{color:#fff;font-size:34px;margin:0 0 8px;text-transform:uppercase;overflow-wrap:anywhere}
+.auth-side h2{color:#fff;font-size:18px;margin:0 0 14px}
+.auth-side p{color:#dbeafe;font-size:14px;line-height:1.6;margin:0}
+.auth-form{padding:40px 48px;display:flex;flex-direction:column;justify-content:center}
+.auth-form h2{font-size:30px;margin:0 0 4px;color:#222}
+.auth-form .hint{color:#6b7280;font-size:13px;margin:0 0 16px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#eef2f7;border-radius:10px;padding:5px}
+.auth .roles button{margin:0;width:auto;padding:9px 4px;border:0;border-radius:7px;background:none;color:#475569;font-size:12.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.auth .roles button.active{background:#0f4c81;color:#fff}
+.role-info{font-size:12.5px;color:#0f4c81;margin:10px 0 14px;min-height:34px}
+.auth label{display:block;margin:0 0 12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.field{display:flex;align-items:center;gap:10px;background:#f1f3f5;border:2px solid transparent;border-radius:8px;padding:0 14px}
+.field:focus-within{border-color:#0f4c81}
+.field svg{width:20px;height:20px;flex:none;fill:#333}
+.auth .field input{flex:1;min-width:0;width:auto;margin:0;border:0;background:none;outline:0;padding:14px 0;font-size:15px}
+.auth .field button{width:auto;margin:0;padding:0;border:0;background:none;color:#0f4c81;font-size:12px;font-weight:700;text-transform:uppercase;cursor:pointer}
+.auth .submit{width:100%;margin:6px 0 0;padding:14px;border:0;border-radius:8px;background:#0f4c81;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.auth .submit:hover{background:#0b3a63}
+.auth-form .foot{font-size:12.5px;color:#6b7280;text-align:center;margin:16px 0 0}
+.auth-form .foot a{color:#0f4c81;font-weight:700}
+@media(max-width:720px){.auth{grid-template-columns:minmax(0,1fr);min-height:0}.auth-side{padding:28px;overflow:hidden}.auth-side div{margin:0}.auth-side .c2,.auth-side .c3{display:none}.auth-form{padding:28px 20px;width:100%;margin:0}.roles{grid-template-columns:minmax(0,1fr)}}
+</style>
 
-  <div class="role-grid" id="roleGrid">
-    <button type="button" class="role-card {{ 'active' if tanlangan_rol=='admin' }}" data-rol="admin">
-      <span class="role-badge">1</span>
-      <b>{{ _("Rahbariyat") }}</b>
-      <small>{{ _("Guruhlar, yo'nalishlar, o'qituvchi va o'quvchilar boshqaruvi") }}</small>
-    </button>
-    <button type="button" class="role-card {{ 'active' if tanlangan_rol=='teacher' }}" data-rol="teacher">
-      <span class="role-badge">2</span>
-      <b>{{ _("O'qituvchi") }}</b>
-      <small>{{ _("Biriktirilgan guruhlar, oylik jurnal va baholarni saqlash") }}</small>
-    </button>
-    <button type="button" class="role-card {{ 'active' if tanlangan_rol=='student' }}" data-rol="student">
-      <span class="role-badge">3</span>
-      <b>{{ _("O'quvchi") }}</b>
-      <small>{{ _("Oylik baholar, o'rtacha ko'rsatkich va qoldirilgan darslar") }}</small>
-    </button>
-  </div>
-
-  <div class="card narrow login {{ 'is-selected' if tanlangan_rol }}" id="loginCard">
-    <div class="role-pill" id="activeRoleLabel">
-      {% if tanlangan_rol %}{{ _(role_labels[tanlangan_rol] ~ ' paneliga kirish') }}{% else %}{{ _("Bo'limni tanlang") }}{% endif %}
+<div class="auth">
+  <div class="auth-side">
+    <i class="c1"></i><i class="c2"></i><i class="c3"></i>
+    <div>
+      <h1>{{ _("Xush kelibsiz!") }}</h1>
+      <h2>{{ _("Elektron Kundalik") }}</h2>
+      <p>{{ _("Toshkent viloyati Chinoz tumani 2-sonli texnikumi") }}</p>
     </div>
+  </div>
+
+  <div class="auth-form">
+    <h2>{{ _("Kirish") }}</h2>
+    <p class="hint">{{ _("Kirish uchun o'zingizga mos bo'limni tanlang") }}</p>
+    {% set info = {
+      'admin': _("Guruhlar, yo'nalishlar, o'qituvchi va o'quvchilar boshqaruvi"),
+      'teacher': _("Biriktirilgan guruhlar, oylik jurnal va baholarni saqlash"),
+      'student': _("Oylik baholar, o'rtacha ko'rsatkich va qoldirilgan darslar")} %}
+    <div class="roles">
+      {% for kod, nom in role_labels.items() %}
+      <button type="button" class="{{ 'active' if tanlangan_rol==kod }}" data-rol="{{ kod }}" data-info="{{ info[kod] }}">{{ _(nom) }}</button>
+      {% endfor %}
+    </div>
+    <p class="role-info" id="roleInfo">{{ info.get(tanlangan_rol, '') }}</p>
+
     <form method="post" id="loginForm">
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
       <input type="hidden" name="rol" id="rolInput" value="{{ tanlangan_rol }}">
-      <label>{{ _("Login") }} <input name="login" required autofocus autocomplete="username" placeholder="{{ _("Masalan: admin, t12345, s12345") }}"></label>
-      <label>{{ _("Parol") }} <input name="parol" type="password" required autocomplete="current-password" placeholder="{{ _("Parolingizni kiriting") }}"></label>
-      <button type="submit">{{ _("Panelga kirish") }}</button>
+      <label><span class="sr">{{ _("Login") }}</span>
+        <span class="field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M2 22c0-5.500 4.500-8 10-8s10 2.500 10 8z"/></svg>
+          <input name="login" required autofocus autocomplete="username" placeholder="{{ _('Login') }}">
+        </span></label>
+      <label for="parolInput" class="sr">{{ _("Parol") }}</label>
+      <div class="field" style="margin-bottom:12px">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7A5 5 0 007 7v2H4v13h16V9zm-7-2a2 2 0 014 0v2h-4z"/></svg>
+        <input id="parolInput" name="parol" type="password" required autocomplete="current-password" placeholder="{{ _('Parol') }}">
+        <button type="button" id="toggle" aria-pressed="false"
+                data-show="{{ _('Ko\'rsatish') }}" data-hide="{{ _('Yashirish') }}">{{ _("Ko'rsatish") }}</button>
+      </div>
+      <button type="submit" class="submit">{{ _("Kirish") }}</button>
     </form>
-    <p class="muted">{{ _("Parolni unutgan bo'lsangiz, rahbariyatga murojaat qiling.") }}</p>
+    <p class="foot">{{ _("Parolni unutgan bo'lsangiz, rahbariyatga murojaat qiling.") }}<br>
+      <a href="{{ url_for('home_page') }}">← {{ _("Bosh sahifa") }}</a></p>
   </div>
 </div>
 <script>
-const labels = {
-  admin: {{ _("Rahbariyat paneliga kirish")|tojson }},
-  teacher: {{ _("O'qituvchi paneliga kirish")|tojson }},
-  student: {{ _("O'quvchi paneliga kirish")|tojson }}
-};
-const cards = [...document.querySelectorAll('.role-card')];
-const rolInput = document.getElementById('rolInput');
-const labelEl = document.getElementById('activeRoleLabel');
-const loginCard = document.getElementById('loginCard');
-cards.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const r = btn.dataset.rol;
-    rolInput.value = r;
-    cards.forEach(c => c.classList.toggle('active', c === btn));
-    labelEl.textContent = labels[r];
-    loginCard.classList.add('is-selected');
-    const url = new URL(window.location.href);
-    url.searchParams.set('rol', r);
-    window.history.replaceState({}, '', url);
-    const loginInput = document.querySelector('#loginForm input[name="login"]');
-    if (loginInput) loginInput.focus();
-  });
+const cards = [...document.querySelectorAll('.roles button')];
+cards.forEach(btn => btn.addEventListener('click', () => {
+  document.getElementById('rolInput').value = btn.dataset.rol;
+  cards.forEach(c => c.classList.toggle('active', c === btn));
+  document.getElementById('roleInfo').textContent = btn.dataset.info;
+  const url = new URL(window.location.href);
+  url.searchParams.set('rol', btn.dataset.rol);
+  window.history.replaceState({}, '', url);
+  document.querySelector('#loginForm input[name="login"]').focus();
+}));
+const parol = document.getElementById('parolInput'), toggle = document.getElementById('toggle');
+toggle.addEventListener('click', () => {
+  const yashirin = parol.type === 'password';
+  parol.type = yashirin ? 'text' : 'password';
+  toggle.textContent = yashirin ? toggle.dataset.hide : toggle.dataset.show;
+  toggle.setAttribute('aria-pressed', yashirin);
 });
 </script>
 {% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Profil") }}{% endblock %}
+{% block body %}
+<style>
+body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
+.pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;max-width:940px;margin:0 auto 32px;align-items:start}
+.pf-head{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:20px;color:#fff;margin-top:12px}
+.pf-ava{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#fff;color:#0f4c81;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800}
+.pf-head h1{color:#fff;margin:0 0 4px;font-size:28px}
+.pf-head p{margin:0;color:#dbeafe}
+.pf-card{background:#fff;border-radius:18px;padding:28px;box-shadow:0 24px 60px rgba(6,45,100,.35)}
+.pf-card h2{margin:0 0 12px;font-size:20px}
+.pf-card label{display:block;margin:0 0 14px}
+.pf-card input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;background:#f1f3f5;border:2px solid transparent;border-radius:8px}
+.pf-card input:focus{border-color:#0f4c81;outline:0}
+.pf-card button{width:100%;padding:13px;background:#0f4c81}
+.pf-card form+form{margin-top:18px;border-top:1px solid #e5e7eb;padding-top:18px}
+.pf-card button.link{padding:0;margin-top:10px;background:none;color:#c62828}
+</style>
+<div class="pf">
+  <div class="pf-head">
+    {% if g.user.rasm %}<img class="pf-ava" src="{{ url_for('avatar', v=g.user.rasm) }}" alt="">
+    {% else %}<span class="pf-ava">{{ g.user.ism[:1] }}{{ g.user.familiya[:1] }}</span>{% endif %}
+    <div>
+      <h1>{{ g.user.familiya }} {{ g.user.ism }}</h1>
+      <p>{{ _("O'qituvchi" if g.user.rol == 'teacher' else "O'quvchi") }}{% if guruhlar %} · {{ guruhlar|map(attribute='raqam')|join(', ') }} {{ _("guruh") }}{% endif %}{% if g.user.tugilgan %} · {{ sana_matn(g.user.tugilgan) }}{% endif %}</p>
+    </div>
+  </div>
+
+  <div class="pf-card">
+    <h2>{{ _("Shaxsiy ma'lumotlar") }}</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="amal" value="rasm">
+      <label>{{ _("Profil rasmi") }} <input type="file" name="rasm" required accept="image/jpeg,image/png,image/webp"></label>
+      <button>{{ _("Saqlash") }}</button>
+    </form>
+    {% if g.user.rasm %}<form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="amal" value="rasm_ochirish">
+      <button class="link">{{ _("Rasmni o'chirish") }}</button>
+    </form>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="amal" value="sana">
+      <label>{{ _("Tug'ilgan sana") }} <input type="date" name="tugilgan" min="1920-01-01" max="{{ bugun }}" value="{{ g.user.tugilgan or '' }}"></label>
+      <button>{{ _("Saqlash") }}</button>
+    </form>
+  </div>
+
+  <div class="pf-card">
+    <h2>{{ _("Login va parol") }}</h2>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="amal" value="login">
+      <label>{{ _("Login") }} <input name="login" required value="{{ g.user.login }}" autocomplete="username"></label>
+      <label>{{ _("Joriy parol") }} <input type="password" name="eski" required autocomplete="current-password"></label>
+      <button>{{ _("Loginni o'zgartirish") }}</button>
+    </form>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="amal" value="parol">
+      <label>{{ _("Joriy parol") }} <input type="password" name="eski" required autocomplete="current-password"></label>
+      <label>{{ _("Yangi parol") }} <input type="password" name="yangi" required minlength="6" autocomplete="new-password"></label>
+      <label>{{ _("Yangi parol (takror)") }} <input type="password" name="takror" required minlength="6" autocomplete="new-password"></label>
+      <button>{{ _("Parolni o'zgartirish") }}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
