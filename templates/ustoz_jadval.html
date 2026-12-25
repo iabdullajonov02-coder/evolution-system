@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Dars jadvali") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Dars jadvali") }}</h1></div>
+{% if bor %}<div class="kab-toza">
+  {% for nom, darslar in kunlar %}<div class="card"><h2>{{ _(nom) }}</h2>
+    {% for d in darslar %}<div class="kab-dars"><b>{{ rim[d.juft] }} · {{ d.raqam }} · {{ d.fan }}</b>{{ d.boshi }} – {{ d.oxiri }}{% if d.xona %} · {{ d.xona }}{% endif %}</div>
+    {% else %}<p class="muted">—</p>{% endfor %}
+  </div>{% endfor %}
+</div>{% else %}
+<div class="card"><p>{{ _("Jadvalda sizning darslaringiz topilmadi. Rahbariyat jadvalga ismingizni profilingizdagidek yozishi kerak:") }} <b>{{ g.user.familiya }} {{ g.user.ism }}</b></p></div>
+{% endif %}
+{% endblock %}

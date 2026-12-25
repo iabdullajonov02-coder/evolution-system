@@ -13,6 +13,8 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import jadval
+import kabinet
+import oqituvchi
 from tarjima import TILLAR, _, til
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -125,6 +127,8 @@ def init_db():
     with app.app_context():
         db().executescript(SCHEMA)
         db().executescript(jadval.SCHEMA)
+        db().executescript(kabinet.SCHEMA)
+        db().executescript(oqituvchi.SCHEMA)
         # eski bazaga rasm ustuni qo'shiladi
         if not any(r["name"] == "rasm" for r in q("PRAGMA table_info(news)")):
             run("ALTER TABLE news ADD COLUMN rasm TEXT")
@@ -670,9 +674,9 @@ def ortacha(baholar):
     return round(sum(sonlar) / len(sonlar), 2) if sonlar else None
 
 
-@app.route("/oqituvchi")
+@app.route("/oqituvchi/baholar")
 @rol("teacher")
-def teacher():
+def grade_groups():
     groups = q("""SELECT gr.*, (SELECT count(*) FROM users u WHERE u.group_id=gr.id) soni
                   FROM groups gr JOIN teacher_groups t ON t.group_id=gr.id
                   WHERE t.teacher_id=? ORDER BY raqam""", g.user["id"])
@@ -744,9 +748,9 @@ def journal(gid):
 
 
 # ---------- O'quvchi ----------
-@app.route("/oquvchi")
+@app.route("/oquvchi/fanlar")
 @rol("student")
-def student():
+def subjects():
     oy = oy_tanlash()
     group = one("SELECT * FROM groups WHERE id=?", g.user["group_id"])
     rows = q("SELECT * FROM grades WHERE student_id=? AND sana LIKE ? ORDER BY sana",
@@ -768,6 +772,8 @@ def student():
 
 
 jadval.register(app, q, one, db, rol)
+kabinet.register(app, q, one, run, rol, ortacha)
+oqituvchi.register(app, q, one, db, run, rol, ortacha)
 
 
 if __name__ == "__main__":

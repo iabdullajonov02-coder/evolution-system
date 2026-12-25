@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ _("E'lonlar") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("E'lonlar") }}</h1></div>
+{% for e in ustoz_elonlari %}<div class="card"><h2>📌 {{ e.sarlavha }}</h2><p class="muted">{{ e.familiya }} {{ e.ism }} · {{ sana_matn(e.sana) }}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ e.matn }}</p></div>{% endfor %}
+{% include "_news_cards.html" %}
+{% if not news_list and not ustoz_elonlari %}<p style="color:#fff">{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endif %}
+{% endblock %}

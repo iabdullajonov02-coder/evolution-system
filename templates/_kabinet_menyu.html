@@ -1,0 +1,11 @@
+{% if g.user.rol == 'student' %}
+  {% set bandlar = [('student','🏠','Bosh sahifa'),('timetable','📅','Dars jadvali'),('subjects','📚','Fanlar va baholar'),('attendance','✅','Davomat'),('announcements','📢',"E'lonlar"),('chat','💬','Xabarlar'),('profile','👤','Shaxsiy profil')] %}
+{% else %}
+  {% set bandlar = [('teacher','🏠','Bosh sahifa'),('my_groups','👥','Biriktirilgan guruhlar'),('my_timetable','📅','Dars jadvali'),('grade_groups','✏️','Baholarni kiritish'),('take_attendance','✅','Davomatni belgilash'),('results','📊',"O'quvchilar natijalari"),('post_notice','📢',"E'lon joylashtirish"),('chat','💬','Xabarlar'),('profile','👤','Shaxsiy profil')] %}
+{% endif %}
+<aside class="kab-menyu">
+  {% for ep, belgi, nom in bandlar %}
+  <a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep or (ep == 'grade_groups' and request.endpoint == 'journal') }}"><span>{{ belgi }}</span>{{ _(nom) }}
+    {% if ep == 'chat' and yangi_xabar %}<i>{{ yangi_xabar }}</i>{% endif %}</a>
+  {% endfor %}
+</aside>

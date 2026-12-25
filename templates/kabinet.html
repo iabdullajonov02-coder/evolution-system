@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Bosh sahifa") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Xush kelibsiz!") }} {{ g.user.ism }}</h1>
+  <p>{{ group.raqam }} {{ _("guruh") }} · {{ _(group.yonalish) }}</p></div>
+<div class="kab-sonlar">
+  <a href="{{ url_for('subjects') }}">{{ _("O'rtacha baho") }}<b>{{ umumiy if umumiy is not none else '—' }}</b></a>
+  <a href="{{ url_for('subjects') }}">{{ _("Baholar soni") }}<b>{{ soni }}</b></a>
+  <a href="{{ url_for('attendance') }}">{{ _("Shu oyda qoldirilgan") }}<b>{{ nb }}</b></a>
+  <a href="{{ url_for('chat') }}">{{ _("Yangi xabarlar") }}<b>{{ yangi_xabar }}</b></a>
+</div>
+<div class="kab-toza">
+  <div class="card"><h2>{{ _("Bugungi darslar") }}</h2>
+    {% for d in darslar %}<div class="kab-dars"><b>{{ d.fan }}</b>{{ d.boshi }} – {{ d.oxiri }}{% if d.xona %} · {{ d.xona }}{% endif %}<br><small>{{ d.oqituvchi }}</small></div>
+    {% else %}<p class="muted">{{ _("Bugun dars yo'q.") }}</p>{% endfor %}
+  </div>
+  <div class="card"><h2>{{ _("So'nggi baholar") }}</h2>
+    {% for r in songgi %}<div class="kab-qator"><span>{{ r.fan }}<br><small class="muted">{{ sana_matn(r.sana) }}</small></span><span class="badge m{{ r.baho }}">{{ r.baho }}</span></div>
+    {% else %}<p class="muted">{{ _("Hozircha baholar yo'q.") }}</p>{% endfor %}
+  </div>
+  <div class="card"><h2>{{ _("Fanlar bo'yicha o'rtacha") }}</h2>
+    {% for fan, ort in fanlar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ fan }}</span><b>{{ ort }}</b></div>
+      <div class="kab-chiziq"><i style="width:{{ ort * 20 }}%"></i></div>
+    {% else %}<p class="muted">{{ _("Hozircha baholar yo'q.") }}</p>{% endfor %}
+  </div>
+  <div class="card"><h2>{{ _("E'lonlar") }}</h2>
+    {% for e in ustoz_elonlari %}<div class="kab-qator"><a href="{{ url_for('announcements') }}">📌 {{ e.sarlavha }}</a><small class="muted">{{ e.familiya }} {{ e.ism }}</small></div>{% endfor %}
+    {% for n in elonlar %}<div class="kab-qator"><a href="{{ url_for('news_detail', nid=n.id) }}">{{ n.sarlavha }}</a><small class="muted">{{ sana_matn(n.sana) }}</small></div>
+    {% else %}<p class="muted">{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

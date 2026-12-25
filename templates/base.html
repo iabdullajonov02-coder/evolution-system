@@ -5,15 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Kundalik{% endblock %} · {{ _("Texnikum kundaligi") }}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
+{% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='kabinet.css', v=2) }}">{% endif %}
 </head>
-<body>
+<body{% if g.user and g.user.rol != 'admin' %} class="kab"{% endif %}>
 {% include "_navbar.html" %}
+{% set kabinet = g.user and g.user.rol != 'admin' and not g.user.almashtirsin %}
+{% if kabinet %}<div class="kab-ichi">{% include "_kabinet_menyu.html" %}{% endif %}
 <main>
   {% for tur, matn in get_flashed_messages(with_categories=true) %}
     <div class="flash {{ tur }}">{{ matn }}</div>
   {% endfor %}
   {% block body %}{% endblock %}
 </main>
+{% if kabinet %}</div>{% endif %}
 {% include "_ui.html" %}
 </body>
 </html>

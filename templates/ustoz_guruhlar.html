@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Biriktirilgan guruhlar") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Biriktirilgan guruhlar") }}</h1></div>
+<div class="kab-toza">
+  {% for x in groups %}
+  <div class="card"><h2>{{ x.raqam }} {{ _("guruh") }}</h2>
+    <p class="muted">{{ _(x.yonalish) }} · {{ x.soni }} {{ _("o'quvchi") }}</p>
+    <p><a class="btn" href="{{ url_for('journal', gid=x.id) }}">{{ _("Jurnalni ochish") }}</a></p>
+    {% for s in royxat[x.id] %}<div class="kab-qator"><span>{{ loop.index }}. {{ s.familiya }} {{ s.ism }}</span></div>{% endfor %}
+  </div>
+  {% else %}<div class="card"><p class="muted">{{ _("Sizga hali guruh biriktirilmagan.") }}</p></div>{% endfor %}
+</div>
+{% endblock %}

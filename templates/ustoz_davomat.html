@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Davomatni belgilash") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Davomatni belgilash") }}</h1><p>{{ g.user.fan }}</p></div>
+<div class="card">
+  {% if not group %}<p class="muted">{{ _("Sizga hali guruh biriktirilmagan.") }}</p>{% else %}
+  <form class="row">{% include "_guruh_tanlash.html" %}
+    <input type="date" name="sana" value="{{ sana }}" max="{{ bugun }}" aria-label="{{ _('Sana') }}"><button>{{ _("Ochish") }}</button></form>
+  {% if not mumkin %}<p class="flash xato">{{ _("Yakshanba yoki kelajakdagi sana uchun davomat olinmaydi.") }}</p>{% else %}
+  <p class="muted">{{ _("Darsga kelmagan o'quvchilarni belgilang va saqlang.") }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% for s in students %}{% set b = holat.get(s.id) %}
+    <label class="kab-qator check"><span>{{ loop.index }}. {{ s.familiya }} {{ s.ism }}</span>
+      {% if b and b != 'N' %}<span class="badge m{{ b }}">{{ b }}</span>
+      {% else %}<span><input type="checkbox" name="yoq" value="{{ s.id }}" {{ 'checked' if b == 'N' }}> {{ _("Kelmadi") }}</span>{% endif %}</label>
+    {% else %}<p class="muted">{{ _("Bu guruhda o'quvchi yo'q.") }}</p>{% endfor %}
+    {% if students %}<p><button>{{ _("Saqlash") }}</button></p>{% endif %}
+  </form>
+  {% endif %}{% endif %}
+</div>
+{% endblock %}

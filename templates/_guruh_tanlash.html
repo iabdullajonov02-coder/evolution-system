@@ -1,0 +1,3 @@
+<select name="guruh" aria-label="{{ _('Guruh') }}">
+  {% for x in groups %}<option value="{{ x.id }}" {{ 'selected' if group and group.id == x.id }}>{{ x.raqam }} — {{ _(x.yonalish) }}</option>{% endfor %}
+</select>

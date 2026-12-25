@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ _("E'lon joylashtirish") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("E'lon joylashtirish") }}</h1><p>{{ _("E'lonni faqat tanlangan guruh o'quvchilari ko'radi.") }}</p></div>
+<div class="kab-toza">
+  <div class="card">
+    {% if not groups %}<p class="muted">{{ _("Sizga hali guruh biriktirilmagan.") }}</p>{% else %}
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label>{{ _("Guruh") }} {% set group = none %}{% include "_guruh_tanlash.html" %}</label>
+      <label>{{ _("Sarlavha") }} <input name="sarlavha" maxlength="150" required></label>
+      <label>{{ _("Matn") }} <textarea name="matn" rows="5" maxlength="3000" required></textarea></label>
+      <button>{{ _("Yuborish") }}</button>
+    </form>{% endif %}
+  </div>
+  <div class="card"><h2>{{ _("E'lonlar") }}</h2>
+    {% for e in elonlar %}<div class="kab-qator"><span><b>{{ e.sarlavha }}</b><br><small class="muted">{{ e.raqam }} · {{ sana_matn(e.sana) }}</small></span>
+      <form method="post" action="{{ url_for('delete_notice', eid=e.id) }}" data-savol="{{ _("Yangilik o'chirilsinmi?") }}" onsubmit="return confirm(this.dataset.savol)">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">{{ _("O'chirish") }}</button></form></div>
+    {% else %}<p class="muted">{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

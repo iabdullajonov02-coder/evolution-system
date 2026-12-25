@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _("O'quvchilar natijalari") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("O'quvchilar natijalari") }}</h1><p>{{ g.user.fan }}</p></div>
+<div class="card">
+  {% if not group %}<p class="muted">{{ _("Sizga hali guruh biriktirilmagan.") }}</p>{% else %}
+  <form class="row">{% include "_guruh_tanlash.html" %}<button>{{ _("Ochish") }}</button></form>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>{{ _("Familiya, ism") }}</th><th>{{ _("O'rtacha baho") }}</th><th>{{ _("Baholar soni") }}</th><th>{{ _("Qoldirilgan darslar") }}</th></tr>
+    {% for r in natija %}<tr><td>{{ loop.index }}</td><td>{{ r.s.familiya }} {{ r.s.ism }}</td>
+      <td><b>{{ r.ort if r.ort is not none else '—' }}</b></td><td>{{ r.soni }}</td><td>{{ r.nb }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">{{ _("Bu guruhda o'quvchi yo'q.") }}</td></tr>{% endfor %}
+  </table></div>
+  {% endif %}
+</div>
+{% endblock %}

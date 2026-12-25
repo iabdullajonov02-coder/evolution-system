@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Jurnal") }} {{ group.raqam }}{% endblock %}
 {% block body %}
-<p><a href="{{ url_for('teacher') }}">← {{ _("Guruhlarim") }}</a></p>
+<p><a href="{{ url_for('grade_groups') }}">← {{ _("Guruhlarim") }}</a></p>
 <div class="card">
   <div class="head">
     <h2>{{ group.raqam }} {{ _("guruh") }} · {{ g.user.fan }}</h2>
@@ -10,7 +10,7 @@
     </div>
   </div>
   <p class="muted">{{ _("Katakka 2, 3, 4, 5 yoki N (kelmadi) yozing, so'ng saqlang. Bo'sh katak bahoni o'chiradi.") }}</p>
-  <form method="post" id="jurnal">
+  <form method="post" id="jurnal" data-xabar="{{ _("Saqlanmagan o'zgarishlar bor") }}">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <div class="scroll" id="scroll"><table class="journal">
       <tr><th class="name">{{ _("O'quvchi") }}</th>
@@ -38,7 +38,7 @@ form.addEventListener('input', e => {
   i.value = i.value.toUpperCase().replace(/[^2-5N]/g, '');
   i.className = 'm m' + i.value + (i.value !== i.dataset.old ? ' changed' : '');
   dirty = cells.some(c => c.value !== c.dataset.old);
-  holat.textContent = dirty ? {{ _("Saqlanmagan o'zgarishlar bor")|tojson }} : '';
+  holat.textContent = dirty ? form.dataset.xabar : '';
 });
 // faqat o'zgargan kataklar yuboriladi
 form.addEventListener('submit', () => {

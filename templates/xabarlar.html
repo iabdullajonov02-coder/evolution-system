@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Xabarlar") }}{% endblock %}
+{% block body %}
+<div class="chat">
+  <div class="card chat-odam"><h2>{{ _("Xabarlar") }}</h2>
+    {% for o in odamlar %}<a href="{{ url_for('chat', kim=o.id) }}" class="{{ 'on' if tanlangan and tanlangan.id == o.id }}">
+      {% if o.yangi %}<i>{{ o.yangi }}</i>{% endif %}<b>{{ o.nom }}</b><small>{{ o.izoh }}</small></a>
+    {% else %}<p class="muted">{{ _("O'quvchi topilmadi.") }}</p>{% endfor %}
+  </div>
+  <div class="card">
+    {% if tanlangan %}
+    <h2>{{ tanlangan.nom }}</h2>
+    <div class="chat-oyna" id="oyna">
+      {% for x in xabarlar %}<div class="pufak {{ 'meniki' if x.oquvchidan == men }}">{{ x.matn }}<small>{{ x.sana[:16] }}</small></div>
+      {% else %}<p class="muted">{{ _("Hozircha xabar yo'q.") }}</p>{% endfor %}
+    </div>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <textarea name="matn" rows="2" maxlength="1000" required placeholder="{{ _('Xabaringizni yozing...') }}"></textarea>
+      <button>{{ _("Yuborish") }}</button>
+    </form>
+    <script>document.getElementById('oyna').scrollTop = 1e9;</script>
+    {% else %}<p class="muted">{{ _("Yozishish uchun chapdan odamni tanlang.") }}</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

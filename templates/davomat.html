@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Davomat") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Davomat") }}</h1><p>{{ _("Qoldirilgan darslar") }}: {{ rows|length }}</p></div>
+<div class="kab-toza">
+  <div class="card"><h2>{{ _("Oxirgi 6 oy") }}</h2>
+    <div class="ustunlar">{% for o in oylar %}<div><b>{{ o.soni }}</b><i style="height:{{ (o.soni / eng * 140)|round|int }}px"></i>{{ _(nomlar[o.oy - 1])[:3] }}</div>{% endfor %}</div>
+  </div>
+  <div class="card"><h2>{{ _("Fanlar bo'yicha") }}</h2>
+    {% for fan, n in fanlar %}<div class="kab-qator"><span>{{ fan }}</span><span class="badge mN">{{ n }}</span></div>
+    {% else %}<p class="muted">{{ _("Qoldirilgan dars yo'q.") }}</p>{% endfor %}
+  </div>
+  <div class="card"><h2>{{ _("Sanalar") }}</h2>
+    {% for r in rows %}<div class="kab-qator"><span>{{ sana_matn(r.sana) }}</span><span>{{ r.fan }}</span></div>
+    {% else %}<p class="muted">{{ _("Qoldirilgan dars yo'q.") }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}
