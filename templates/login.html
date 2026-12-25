@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Kirish") }}{% endblock %}
-{% block body %}
+{% block uslub %}
 <style>
 .auth{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:940px;min-height:540px;margin:24px auto;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(6,45,100,.35)}
 body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
@@ -34,6 +34,8 @@ body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
 .auth-form .foot a{color:#0f4c81;font-weight:700}
 @media(max-width:720px){.auth{grid-template-columns:minmax(0,1fr);min-height:0}.auth-side{padding:28px;overflow:hidden}.auth-side div{margin:0}.auth-side .c2,.auth-side .c3{display:none}.auth-form{padding:28px 20px;width:100%;margin:0}.roles{grid-template-columns:minmax(0,1fr)}}
 </style>
+{% endblock %}
+{% block body %}
 
 <div class="auth">
   <div class="auth-side">

@@ -171,6 +171,6 @@ body.bosh .hero h1{color:#fff}
 main,.kab-ichi>main .card{min-width:0;max-width:100%}
 .times{flex-wrap:wrap}
 table.te input,table.te textarea{min-width:0;max-width:100%}
-.times{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
-.times div{flex-wrap:wrap;min-width:0}
-.times input:not([type=time]){width:90px}
+html body .times{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+html body .times div{flex-wrap:wrap;min-width:0}
+html body .times input:not([type=time]){width:90px}

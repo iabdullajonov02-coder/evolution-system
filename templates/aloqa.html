@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Aloqa") }}{% endblock %}
-{% block body %}
+{% block uslub %}
 <style>
 body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
 .ct-head{color:#fff;text-align:center;margin:16px 0 28px}
@@ -22,6 +22,8 @@ body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
 .ct-form button{width:100%;padding:14px;background:#0f4c81;border-radius:8px;font-size:16px}
 @media(max-width:720px){.ct{grid-template-columns:minmax(0,1fr)}.ct-info{padding:16px 24px 24px}.ct-form{padding:24px 20px}}
 </style>
+{% endblock %}
+{% block body %}
 
 <div class="ct-head">
   <h1>{{ _("Biz bilan bog'laning") }}</h1>

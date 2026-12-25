@@ -7,7 +7,12 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
 {% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='kabinet.css', v=5) }}">{% endif %}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="{{ url_for('static', filename='vendor/fa/css/all.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='fa.css', v=1) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='navbar.css', v=1) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='news.css', v=1) }}">
+{% block uslub %}{% endblock %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ui.css', v=2) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='glass.css', v=4) }}">
 <link rel="icon" href="{{ url_for('static', filename='img/icon.png') }}">
 </head>
 <body class="{{ 'kab' if g.user else 'ochiq' }}">
@@ -22,8 +27,7 @@
 </main>
 {% if kabinet %}</div>{% endif %}
 {% include "_ui.html" %}
-<link rel="stylesheet" href="{{ url_for('static', filename='glass.css', v=3) }}">
-<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}" defer></script>
+<script src="{{ url_for('static', filename='chart.umd.js') }}" defer></script>
 <script src="{{ url_for('static', filename='glass.js', v=2) }}" defer
         data-ha="{{ _('Ha, davom etish') }}" data-yoq="{{ _('Bekor qilish') }}" data-sarlavha="{{ _('Tasdiqlash') }}"></script>
 </body>

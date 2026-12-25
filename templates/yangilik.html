@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ n.sarlavha }}{% endblock %}
-{% block body %}
+{% block uslub %}
 <style>
 body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
 .post{max-width:820px;margin:16px auto 36px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(6,45,100,.35)}
@@ -11,6 +11,8 @@ body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
 .post .back{color:#0f4c81;font-weight:700;text-decoration:none}
 .other{color:#fff;margin:0 0 16px}
 </style>
+{% endblock %}
+{% block body %}
 <article class="post">
   {% if n.rasm %}<img src="{{ url_for('static', filename='uploads/' ~ n.rasm) }}" alt="">{% endif %}
   <div>

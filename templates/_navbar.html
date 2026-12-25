@@ -1,29 +1,3 @@
-<style>
-.nb{background:#dddce4;border-bottom:1px solid #cbc9d4;font-family:Inter,system-ui,Arial,sans-serif}
-.nb-in{max-width:1400px;margin:auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 20px;min-height:84px}
-.nb a{text-decoration:none}
-.nb-logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:#0f1b35}
-.nb-badge{font-size:12px;color:#fff;background:linear-gradient(90deg,#2563eb,#4f46e5);border-radius:8px;padding:3px 8px}
-.nb-menu{display:flex;gap:44px;flex-wrap:wrap}
-.nb-menu a,.nb-login{color:#26344f;font-weight:600;font-size:16px}
-.nb-menu a:hover,.nb-login:hover{color:#2563eb}
-.nb-right{display:flex;align-items:center;gap:30px;flex-wrap:wrap}
-.nb-lang{position:relative}
-.nb-lang summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;background:#efeef3;border-radius:12px;padding:11px 18px;font-weight:600;color:#26344f}
-.nb-lang summary::-webkit-details-marker{display:none}
-.nb-lang ul{position:absolute;right:0;top:calc(100% + 6px);z-index:20;list-style:none;margin:0;padding:6px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);min-width:160px}
-.nb-lang li a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#26344f}
-.nb-lang li a:hover,.nb-lang li a.on{background:#eef0ff}
-.flag{width:24px;height:16px;border-radius:3px;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
-.flag-uz{background:linear-gradient(#0099b5 0 31%,#ce1126 31% 35%,#fff 35% 65%,#ce1126 65% 69%,#1eb53a 69%)}
-.flag-ru{background:linear-gradient(#fff 33%,#0039a6 33% 66%,#d52b1e 66%)}
-.flag-en{background:linear-gradient(90deg,transparent 42%,#ce1124 42% 58%,transparent 58%),linear-gradient(transparent 38%,#ce1124 38% 62%,transparent 62%),#fff}
-.nb-user{display:flex;align-items:center;gap:14px;color:#26344f}
-.nb-user small{display:block;color:#5b6478}
-.nb-user form{margin:0}
-.nb-user button{background:none;border:0;padding:0;margin:0;width:auto;cursor:pointer;color:#26344f;font:600 16px inherit}
-@media(max-width:800px){.nb-menu{order:3;width:100%;gap:18px}}
-</style>
 <div class="nb"><div class="nb-in">
   {% if g.user and not g.user.almashtirsin %}<button type="button" class="menyu-tugma" aria-label="Menu" aria-expanded="false"><b class="fa-solid fa-bars"></b></button>{% endif %}
   <a class="nb-logo" href="{{ url_for('home_page') }}">
@@ -50,7 +24,7 @@
       <a class="nb-ikon" href="{{ url_for('notifications') }}" title="{{ _('Bildirishnomalar') }}" aria-label="{{ _('Bildirishnomalar') }}"><b class="fa-solid fa-bell"></b>{% if bildirishnoma %}<i>{{ '9+' if bildirishnoma > 9 else bildirishnoma }}</i>{% endif %}</a>
       {% endif %}
       <a class="nb-ikon" href="{{ url_for('settings_admin') if g.user.rol == 'admin' else url_for('parol') if g.user.rol == 'director' else url_for('profile') }}" title="{{ _('Sozlamalar') }}" aria-label="{{ _('Sozlamalar') }}"><b class="fa-solid fa-gear"></b></a>
-      {% if g.user.rasm %}<img class="nb-ava" src="{{ url_for('avatar', v=g.user.rasm) }}" alt="">{% else %}<span class="nb-ava" aria-hidden="true">{{ g.user.ism[:1] }}</span>{% endif %}
+      {% if g.user.rasm %}<img class="nb-ava" width="42" height="42" src="{{ url_for('avatar', v=g.user.rasm) }}" alt="">{% else %}<span class="nb-ava" aria-hidden="true">{{ g.user.ism[:1] }}</span>{% endif %}
       <span class="nb-ism">{{ g.user.familiya }} {{ g.user.ism }}
         <small>{{ _({'admin':'Administrator','teacher':"O'qituvchi",'student':"O'quvchi",'director':'Direktor'}[g.user.rol]) }}</small></span>
       <form method="post" action="{{ url_for('logout') }}">

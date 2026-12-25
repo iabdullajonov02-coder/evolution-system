@@ -6,6 +6,8 @@
 <title>{{ _("Bosh sahifa") }} · {{ _("Texnikum kundaligi") }}</title>
 <link rel="icon" href="{{ url_for('static', filename='img/icon.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='navbar.css', v=1) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='news.css', v=1) }}">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,Arial,sans-serif;color:#222;background:#f3f3f3}
@@ -40,6 +42,9 @@ footer b{display:block;color:#fff;margin-bottom:6px}
 footer a{display:block}
 @media(max-width:600px){.hero{height:460px}.hero h1{font-size:30px}.arrow{top:auto;bottom:80px}.thumbs{margin-top:0;padding-top:16px;gap:16px}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='ui.css', v=2) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='glass.css', v=4) }}">
 </head>
 <body class="ochiq bosh">
 {% include "_navbar.html" %}
@@ -117,7 +122,5 @@ $("next").onclick = () => show(cur + 1);
 show(0);
 </script>
 {% include "_ui.html" %}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="{{ url_for('static', filename='glass.css', v=3) }}">
 </body>
 </html>

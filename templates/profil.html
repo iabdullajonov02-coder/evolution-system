@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Profil") }}{% endblock %}
-{% block body %}
+{% block uslub %}
 <style>
 body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
 .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;max-width:940px;margin:0 auto 32px;align-items:start}
@@ -17,6 +17,8 @@ body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
 .pf-card form+form{margin-top:18px;border-top:1px solid #e5e7eb;padding-top:18px}
 .pf-card button.link{padding:0;margin-top:10px;background:none;color:#c62828}
 </style>
+{% endblock %}
+{% block body %}
 <div class="pf">
   <div class="pf-head">
     {% if g.user.rasm %}<img class="pf-ava" src="{{ url_for('avatar', v=g.user.rasm) }}" alt="">

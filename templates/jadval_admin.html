@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Dars jadvali") }}{% endblock %}
-{% block body %}
+{% block uslub %}
 <style>
 .te{min-width:760px}
 .te input{width:100%;box-sizing:border-box;padding:7px 9px}
@@ -9,6 +9,8 @@
 .times div{display:flex;align-items:center;gap:6px}
 .times input{padding:6px}
 </style>
+{% endblock %}
+{% block body %}
 <p><a href="{{ url_for('admin') }}">← {{ _("Boshqaruv") }}</a></p>
 <div class="card">
   <h2>{{ _("Dars jadvali") }}</h2>
