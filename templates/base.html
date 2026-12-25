@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Kundalik{% endblock %} · {{ _("Texnikum kundaligi") }}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
-{% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='kabinet.css', v=4) }}">{% endif %}
+{% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='kabinet.css', v=5) }}">{% endif %}
 </head>
 <body{% if g.user %} class="kab"{% endif %}>
 {% include "_navbar.html" %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Hisobotlar") }}{% endblock %}
+{% block body %}
+{% set sarlavha = "Hisobotlar" %}{% include "_dir_bosh.html" %}
+<div class="kab-toza">
+  {% for tur, nom in [('oquvchilar', "O'quvchilar natijalari"), ('guruhlar', "Guruhlar natijalari"), ('oqituvchilar', "O'qituvchilar faoliyati")] %}
+  <div class="card"><h2>{{ _(nom) }}</h2><p class="muted">{{ _("Tanlangan davr uchun, Excel'da ochiladi.") }}</p>
+    <a class="btn" href="{{ url_for('director_csv', tur=tur, davr=davr) }}">⬇ {{ _("Yuklab olish") }}</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -118,9 +118,10 @@ def register(app, q, one, db, run, rol, ortacha, yangi_login, yangi_parol, stand
                 if not ism or not familiya:
                     flash(_("Barcha maydonlarni to'ldiring va guruhni tanlang."), "xato")
                 else:
-                    login_, p = yangi_login("a"), yangi_parol()
-                    run("INSERT INTO users(login,parol,rol,ism,familiya) VALUES(?,?,'admin',?,?)",
-                        login_, generate_password_hash(p), ism, familiya)
+                    yangi_rol = "director" if request.form.get("rol") == "director" else "admin"
+                    login_, p = yangi_login("d" if yangi_rol == "director" else "a"), yangi_parol()
+                    run("INSERT INTO users(login,parol,rol,ism,familiya) VALUES(?,?,?,?,?)",
+                        login_, generate_password_hash(p), yangi_rol, ism, familiya)
                     flash(_("{f} {i} qo'shildi. Login: {l}  Parol: {p}  (yozib oling, parol qayta ko'rsatilmaydi)")
                           .format(f=familiya, i=ism, l=login_, p=p), "muhim")
             else:
@@ -135,7 +136,7 @@ def register(app, q, one, db, run, rol, ortacha, yangi_login, yangi_parol, stand
                     run("UPDATE users SET parol=?, almashtirsin=1 WHERE id=?", generate_password_hash(p), u["id"])
                     flash(_("{f} {i}. Login: {l}  Yangi parol: {p}").format(
                         f=u["familiya"], i=u["ism"], l=u["login"], p=p), "muhim")
-                elif amal == "admin_ochirish" and u["rol"] == "admin":
+                elif amal == "admin_ochirish" and u["rol"] in ("admin", "director"):
                     run("DELETE FROM users WHERE id=?", u["id"])
                     flash(_("O'chirildi."), "ok")
             return redirect(url_for("users_admin"))

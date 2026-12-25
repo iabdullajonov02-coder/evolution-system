@@ -2,6 +2,8 @@
   {% set bandlar = [('student','🏠','Bosh sahifa'),('timetable','📅','Dars jadvali'),('subjects','📚','Fanlar va baholar'),('attendance','✅','Davomat'),('announcements','📢',"E'lonlar"),('chat','💬','Xabarlar'),('profile','👤','Shaxsiy profil')] %}
 {% elif g.user.rol == 'teacher' %}
   {% set bandlar = [('teacher','🏠','Bosh sahifa'),('my_groups','👥','Biriktirilgan guruhlar'),('my_timetable','📅','Dars jadvali'),('grade_groups','✏️','Baholarni kiritish'),('take_attendance','✅','Davomatni belgilash'),('results','📊',"O'quvchilar natijalari"),('post_notice','📢',"E'lon joylashtirish"),('chat','💬','Xabarlar'),('profile','👤','Shaxsiy profil')] %}
+{% elif g.user.rol == 'director' %}
+  {% set bandlar = [('director','🏠','Bosh sahifa'),('director_students','🎓',"O'quvchilar statistikasi"),('director_teachers','👩‍🏫',"O'qituvchilar faoliyati"),('director_groups','👥','Guruhlar natijalari'),('director_attendance','✅','Davomat statistikasi'),('director_analysis','📊',"O'zlashtirish tahlili"),('director_reports','📄','Hisobotlar'),('director_monitoring','🛰️','Texnikum monitoringi')] %}
 {% else %}
   {% set bandlar = [] %}
 {% endif %}

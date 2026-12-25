@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Texnikum monitoringi") }}{% endblock %}
+{% block body %}
+{% set sarlavha = "Texnikum monitoringi" %}{% include "_dir_bosh.html" %}
+<div class="kab-toza">
+  <div class="card"><h2>{{ _("7 kunda jurnalga yozmaganlar") }} ({{ jimlar|length }})</h2>
+    {% for t in jimlar %}<div class="kab-qator"><span>{{ t.familiya }} {{ t.ism }}</span><small class="muted">{{ t.fan }}</small></div>
+    {% else %}<p class="muted">✅ {{ _("Hammasi yozgan.") }}</p>{% endfor %}</div>
+  <div class="card"><h2>{{ _("Jadvali kiritilmagan guruhlar") }} ({{ jadvalsiz|length }})</h2>
+    {% for x in jadvalsiz %}<div class="kab-qator"><span>{{ x.raqam }}</span><small class="muted">{{ _(x.yonalish) }}</small></div>
+    {% else %}<p class="muted">✅ {{ _("Barcha guruhlarda jadval bor.") }}</p>{% endfor %}</div>
+  <div class="card"><h2>{{ _("Javob berilmagan o'quvchi xabarlari") }}</h2><p style="font-size:40px;margin:0;font-weight:800;color:#0f4c81">{{ javobsiz }}</p></div>
+  <div class="card"><h2>{{ _("So'nggi yozuvlar") }}</h2>
+    {% for r in songgi %}<div class="kab-qator"><span>{{ r.familiya }} {{ r.ism }}<br><small class="muted">{{ r.fan }} · {{ sana_matn(r.sana) }}</small></span><span class="badge m{{ r.baho }}">{{ r.baho }}</span></div>
+    {% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endfor %}</div>
+</div>
+{% endblock %}

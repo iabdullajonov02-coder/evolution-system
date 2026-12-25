@@ -1,0 +1,4 @@
+<div class="kab-bosh dir-bosh">
+  <div><h1>{{ _(sarlavha) }}</h1><p>{{ sana_matn(boshi) }} — {{ sana_matn(bugun) }}</p></div>
+  <div class="davr">{% for k, nom in davrlar.items() %}<a href="?davr={{ k }}" class="{{ 'on' if k == davr }}">{{ _(nom) }}</a>{% endfor %}</div>
+</div>

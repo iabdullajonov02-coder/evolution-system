@@ -85,6 +85,8 @@ def register(app, q, one, run, rol, ortacha):
         u = g.user
         if not u:
             return redirect(url_for("login"))
+        if u["rol"] == "director":
+            abort(403)
         kim = request.args.get("kim", type=int)
         if u["rol"] == "student":
             odamlar = [{"id": 0, "nom": _("Rahbariyat"), "izoh": ""}]

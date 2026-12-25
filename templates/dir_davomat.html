@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Davomat statistikasi") }}{% endblock %}
+{% block body %}
+{% set sarlavha = "Davomat statistikasi" %}{% include "_dir_bosh.html" %}
+<div class="kab-toza">
+  <div class="card"><h2>{{ _("Oxirgi 6 oy") }}</h2>{% set eng = [oylar|map(attribute=1)|max, 1]|max %}
+    <div class="ustunlar">{% for nom, n in oylar %}<div><b>{{ n }}</b><i style="height:{{ (n / eng * 140)|round|int }}px"></i>{{ _(nom)[:3] }}</div>{% endfor %}</div></div>
+  <div class="card"><h2>{{ _("Guruhlar bo'yicha") }}</h2>
+    {% for x in guruhlar|sort(attribute='nb', reverse=true) %}<div class="kab-qator"><span>{{ x.raqam }}</span><b>{{ x.nb }}</b></div>{% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endfor %}</div>
+  <div class="card"><h2>{{ _("Eng ko'p dars qoldirganlar") }}</h2>
+    {% for n in (natija|selectattr('nb')|sort(attribute='nb', reverse=true))[:10] %}<div class="kab-qator"><span>{{ n.s.familiya }} {{ n.s.ism }} <small class="muted">{{ n.s.raqam }}</small></span><span class="badge mN">{{ n.nb }}</span></div>
+    {% else %}<p class="muted">{{ _("Qoldirilgan dars yo'q.") }}</p>{% endfor %}</div>
+</div>
+{% endblock %}

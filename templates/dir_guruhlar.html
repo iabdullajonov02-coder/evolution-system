@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Guruhlar natijalari") }}{% endblock %}
+{% block body %}
+{% set sarlavha = "Guruhlar natijalari" %}{% include "_dir_bosh.html" %}
+<div class="card"><div class="scroll"><table>
+  <tr><th>{{ _("Guruh") }}</th><th>{{ _("Yo'nalish") }}</th><th>{{ _("O'quvchilar") }}</th><th>{{ _("O'rtacha baho") }}</th><th>{{ _("O'zlashtirish %") }}</th><th>{{ _("Sifat %") }}</th><th>{{ _("Qoldirilgan darslar") }}</th></tr>
+  {% for x in guruhlar %}<tr><td><b>{{ x.raqam }}</b></td><td>{{ _(x.yonalish) }}</td><td>{{ x.soni }}</td><td>{{ x.ort if x.ort is not none else '—' }}</td>
+    <td>{{ x.ozlashtirish if x.ozlashtirish is not none else '—' }}</td><td>{{ x.sifat if x.sifat is not none else '—' }}</td><td>{{ x.nb }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">{{ _("Ma'lumot yo'q.") }}</td></tr>{% endfor %}
+</table></div>
+<p class="muted">{{ _("O'zlashtirish: o'rtachasi 3 va undan yuqori o'quvchilar. Sifat: o'rtachasi 3.5 va undan yuqori.") }}</p></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ _("O'qituvchilar faoliyati") }}{% endblock %}
+{% block body %}
+{% set sarlavha = "O'qituvchilar faoliyati" %}{% include "_dir_bosh.html" %}
+<div class="card"><div class="scroll"><table>
+  <tr><th>{{ _("Familiya, ism") }}</th><th>{{ _("Fan") }}</th><th>{{ _("Guruhlar") }}</th><th>{{ _("Baholar soni") }}</th><th>{{ _("Davomat belgisi") }}</th><th>{{ _("E'lonlar") }}</th><th>{{ _("Oxirgi yozuv") }}</th></tr>
+  {% for x in ustozlar %}<tr><td>{{ x.t.familiya }} {{ x.t.ism }}</td><td>{{ x.t.fan }}</td><td>{{ x.guruh }}</td><td><b>{{ x.baho }}</b></td><td>{{ x.nb }}</td><td>{{ x.elon }}</td><td>{{ sana_matn(x.oxirgi) if x.oxirgi else '—' }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">{{ _("Hozircha o'qituvchi yo'q.") }}</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

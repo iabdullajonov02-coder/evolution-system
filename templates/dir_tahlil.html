@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _("O'zlashtirish tahlili") }}{% endblock %}
+{% block body %}
+{% set sarlavha = "O'zlashtirish tahlili" %}{% include "_dir_bosh.html" %}
+<div class="kab-toza">
+  <div class="card"><h2>{{ _("Baholar taqsimoti") }}</h2>
+    {% if jami %}{% set a = sonlar['5'] / jami * 100 %}{% set b = a + sonlar['4'] / jami * 100 %}{% set c = b + sonlar['3'] / jami * 100 %}
+    <div class="halqa" style="background:conic-gradient(#16a34a 0 {{ a }}%,#2563eb {{ a }}% {{ b }}%,#f59e0b {{ b }}% {{ c }}%,#e11d48 {{ c }}% 100%)"><span><b>{{ jami }}</b>{{ _("Baholar soni") }}</span></div>
+    {% for k, n in sonlar.items() %}<div class="kab-qator"><span class="badge m{{ k }}">{{ k }}</span><span>{{ n }} · {{ (n / jami * 100)|round|int }}%</span></div>{% endfor %}
+    {% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endif %}
+  </div>
+  <div class="card"><h2>{{ _("Fanlar bo'yicha o'rtacha") }}</h2>
+    {% for f, ort in fanlar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ f }}</span><b>{{ ort }}</b></div><div class="kab-chiziq"><i style="width:{{ ort * 20 }}%"></i></div>
+    {% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endfor %}
+  </div>
+  <div class="card"><h2>{{ _("E'tibor talab qiladigan o'quvchilar") }}</h2>
+    <p class="muted">{{ _("O'rtachasi 3 dan past yoki 3 va undan ko'p dars qoldirgan.") }}</p>
+    {% for n in xavf %}<div class="kab-qator"><span>{{ n.s.familiya }} {{ n.s.ism }} <small class="muted">{{ n.s.raqam }}</small></span><span>{{ n.ort if n.ort is not none else '—' }} · N: {{ n.nb }}</span></div>
+    {% else %}<p class="muted">{{ _("Bunday o'quvchi yo'q.") }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

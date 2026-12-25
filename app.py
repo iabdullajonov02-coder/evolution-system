@@ -16,6 +16,7 @@ import jadval
 import kabinet
 import oqituvchi
 import admin_panel
+import direktor
 from tarjima import TILLAR, _, til
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +35,7 @@ ALOQA = {"telefon": "+998 XX XXX XX XX", "pochta": "info@example.uz",
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY, login TEXT UNIQUE NOT NULL, parol TEXT NOT NULL,
-  rol TEXT NOT NULL CHECK(rol IN ('admin','teacher','student')),
+  rol TEXT NOT NULL CHECK(rol IN ('admin','teacher','student','director')),
   ism TEXT NOT NULL, familiya TEXT NOT NULL, fan TEXT,
   group_id INTEGER REFERENCES groups(id),
   almashtirsin INTEGER NOT NULL DEFAULT 1);
@@ -146,6 +147,7 @@ def init_db():
             for nom in YONALISHLAR:
                 run("INSERT OR IGNORE INTO directions(nom) VALUES(?)", nom)
             run("PRAGMA user_version = 1")
+        direktor.rol_qoshish(DB_PATH)
         if not one("SELECT 1 FROM users WHERE rol='admin'"):
             parol = yangi_parol()
             run("INSERT INTO users(login,parol,rol,ism,familiya) VALUES(?,?,?,?,?)",
@@ -221,13 +223,14 @@ ROLE_LABELS = {
     "admin": "Administrator",
     "teacher": "O'qituvchi",
     "student": "O'quvchi",
+    "director": "Direktor",
 }
 
 
 @app.route("/")
 def home_page():
     if g.user:
-        home = {"admin": "admin", "teacher": "teacher", "student": "student"}
+        home = {"admin": "admin", "teacher": "teacher", "student": "student", "director": "director"}
         return redirect(url_for(home[g.user["rol"]]))
     news_list = q("SELECT * FROM news ORDER BY sana DESC, id DESC LIMIT 3")
     directions = q("""SELECT d.*, (SELECT count(*) FROM groups gr
@@ -328,7 +331,7 @@ def contact():
 @app.route("/kirish", methods=["GET", "POST"])
 def login():
     if g.user:
-        home = {"admin": "admin", "teacher": "teacher", "student": "student"}
+        home = {"admin": "admin", "teacher": "teacher", "student": "student", "director": "director"}
         return redirect(url_for(home[g.user["rol"]]))
     tanlangan_rol = request.args.get("rol", "").strip().lower()
     if tanlangan_rol not in ROLE_LABELS:
@@ -644,7 +647,7 @@ def user_form(turi, uid=None):
 @app.post("/admin/user/<int:uid>/<any(parol,ochirish):amal>")
 @rol("admin")
 def user_action(uid, amal):
-    user = one("SELECT * FROM users WHERE id=? AND rol!='admin'", uid)
+    user = one("SELECT * FROM users WHERE id=? AND rol IN ('teacher','student')", uid)
     if not user:
         abort(404)
     if amal == "parol":
@@ -782,6 +785,7 @@ def subjects():
 jadval.register(app, q, one, db, rol)
 kabinet.register(app, q, one, run, rol, ortacha)
 oqituvchi.register(app, q, one, db, run, rol, ortacha)
+direktor.register(app, q, one, rol, ortacha)
 bosh_panel = admin_panel.register(app, q, one, db, run, rol, ortacha, yangi_login, yangi_parol, ALOQA)
 
 

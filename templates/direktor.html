@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Direktor paneli") }}{% endblock %}
+{% block body %}
+{% set sarlavha = "Umumiy ko'rsatkichlar" %}{% include "_dir_bosh.html" %}
+<div class="kab-sonlar">
+  <a href="{{ url_for('director_students', davr=davr) }}">🎓 {{ _("O'quvchilar") }}<b>{{ sana.get('student', 0) }}</b></a>
+  <a href="{{ url_for('director_teachers', davr=davr) }}">👩‍🏫 {{ _("O'qituvchilar") }}<b>{{ sana.get('teacher', 0) }}</b></a>
+  <a href="{{ url_for('director_groups', davr=davr) }}">⭐ {{ _("O'rtacha baho") }}<b>{{ umumiy if umumiy is not none else '—' }}</b></a>
+  <a href="{{ url_for('director_attendance', davr=davr) }}">📅 {{ _("Qoldirilgan darslar") }}<b>{{ nb_jami }}</b></a>
+</div>
+<div class="kab-toza">
+  <div class="card"><h2>{{ _("Davomat statistikasi") }}</h2>
+    {% set eng = [oylar|map(attribute=1)|max, 1]|max %}
+    <div class="ustunlar">{% for nom, n in oylar %}<div><b>{{ n }}</b><i style="height:{{ (n / eng * 140)|round|int }}px"></i>{{ _(nom)[:3] }}</div>{% endfor %}</div>
+  </div>
+  <div class="card"><h2>{{ _("Guruhlar natijalari") }}</h2>
+    {% for x in guruhlar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ x.raqam }}</span><b>{{ x.ort if x.ort is not none else '—' }}</b></div>
+      <div class="kab-chiziq"><i style="width:{{ (x.ort or 0) * 20 }}%"></i></div>
+    {% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

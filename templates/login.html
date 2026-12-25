@@ -17,7 +17,7 @@ body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
 .auth-form{padding:40px 48px;display:flex;flex-direction:column;justify-content:center}
 .auth-form h2{font-size:30px;margin:0 0 4px;color:#222}
 .auth-form .hint{color:#6b7280;font-size:13px;margin:0 0 16px}
-.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#eef2f7;border-radius:10px;padding:5px}
+.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#eef2f7;border-radius:10px;padding:5px}
 .auth .roles button{margin:0;width:auto;padding:9px 4px;border:0;border-radius:7px;background:none;color:#475569;font-size:12.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
 .auth .roles button.active{background:#0f4c81;color:#fff}
 .role-info{font-size:12.5px;color:#0f4c81;margin:10px 0 14px;min-height:34px}
@@ -51,7 +51,8 @@ body{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
     {% set info = {
       'admin': _("Guruhlar, yo'nalishlar, o'qituvchi va o'quvchilar boshqaruvi"),
       'teacher': _("Biriktirilgan guruhlar, oylik jurnal va baholarni saqlash"),
-      'student': _("Oylik baholar, o'rtacha ko'rsatkich va qoldirilgan darslar")} %}
+      'student': _("Oylik baholar, o'rtacha ko'rsatkich va qoldirilgan darslar"),
+      'director': _("Statistika, tahlil va hisobotlar")} %}
     <div class="roles">
       {% for kod, nom in role_labels.items() %}
       <button type="button" class="{{ 'active' if tanlangan_rol==kod }}" data-rol="{{ kod }}" data-info="{{ info[kod] }}">{{ _(nom) }}</button>

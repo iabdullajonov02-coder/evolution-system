@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _("O'quvchilar statistikasi") }}{% endblock %}
+{% block body %}
+{% set sarlavha = "O'quvchilar statistikasi" %}{% include "_dir_bosh.html" %}
+<div class="card"><h2>{{ _("Yo'nalishlar bo'yicha") }}</h2>
+  {% set eng = [yonalish|map(attribute='soni')|list|max if yonalish else 1, 1]|max %}
+  {% for y in yonalish %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ _(y.nom) }} <small class="muted">({{ _("Guruhlar") }}: {{ y.guruh }})</small></span><b>{{ y.soni }}</b></div>
+    <div class="kab-chiziq"><i style="width:{{ y.soni / eng * 100 }}%"></i></div>
+  {% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endfor %}
+</div>
+<div class="card"><h2>{{ _("O'quvchilar") }} ({{ natija|length }})</h2><div class="scroll"><table>
+  <tr><th>{{ _("Familiya, ism") }}</th><th>{{ _("Guruh") }}</th><th>{{ _("O'rtacha baho") }}</th><th>{{ _("Qoldirilgan darslar") }}</th></tr>
+  {% for n in natija %}<tr><td>{{ n.s.familiya }} {{ n.s.ism }}</td><td>{{ n.s.raqam }}</td><td>{{ n.ort if n.ort is not none else '—' }}</td><td>{{ n.nb }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">{{ _("Ma'lumot yo'q.") }}</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}
