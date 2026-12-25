@@ -1,0 +1,3 @@
+{% macro grafik(tur, nomlar, qiymatlar, izoh, eng=none) -%}
+<div class="grafik"><canvas data-grafik="{{ tur }}" data-nomlar='{{ nomlar|list|tojson }}' data-qiymat='{{ qiymatlar|list|tojson }}' data-izoh="{{ izoh }}"{% if eng %} data-eng="{{ eng }}"{% endif %} role="img" aria-label="{{ izoh }}: {% for n in nomlar %}{{ n }} {{ qiymatlar[loop.index0] if qiymatlar[loop.index0] is not none else '—' }}{{ ', ' if not loop.last }}{% endfor %}"></canvas></div>
+{%- endmacro %}

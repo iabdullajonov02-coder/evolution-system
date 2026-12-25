@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Bildirishnomalar") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Bildirishnomalar") }}</h1></div>
+{% if xatlar %}<a class="card royxat" href="{{ url_for('chat') }}"><span class="ikon"><i class="fa-solid fa-comments"></i></span><span><b>{{ _("O'qilmagan xabarlar") }}</b><small>{{ xatlar }}</small></span></a>{% endif %}
+{% for x in voqealar %}
+<a class="card royxat {{ 'yangi' if x.yangi }}" href="{{ x.havola }}"><span class="ikon"><i class="fa-solid fa-{{ x.belgi }}"></i></span>
+  <span><b>{{ x.sarlavha }}</b><small>{{ x.izoh }}</small></span><time>{{ sana_matn(x.sana) }}</time></a>
+{% else %}{% if not xatlar %}<div class="card bosh-holat"><i class="fa-regular fa-bell"></i><p>{{ _("Hozircha bildirishnoma yo'q.") }}</p></div>{% endif %}{% endfor %}
+{% endblock %}

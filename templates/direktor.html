@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_grafik.html" import grafik %}
 {% block title %}{{ _("Direktor paneli") }}{% endblock %}
 {% block body %}
 {% set sarlavha = "Umumiy ko'rsatkichlar" %}{% include "_dir_bosh.html" %}
@@ -8,15 +9,17 @@
   <a href="{{ url_for('director_groups', davr=davr) }}"><i class="fa-solid fa-star" aria-hidden="true"></i> {{ _("O'rtacha baho") }}<b>{{ umumiy if umumiy is not none else '—' }}</b></a>
   <a href="{{ url_for('director_attendance', davr=davr) }}"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> {{ _("Qoldirilgan darslar") }}<b>{{ nb_jami }}</b></a>
 </div>
+<div class="card"><h2>{{ _("Boshqaruv") }}</h2><div class="row">
+  <a class="btn" href="{{ url_for('admin', tab='students') }}"><i class="fa-solid fa-user-graduate"></i> {{ _("O'quvchilarni boshqarish") }}</a>
+  <a class="btn" href="{{ url_for('admin', tab='teachers') }}"><i class="fa-solid fa-chalkboard-user"></i> {{ _("O'qituvchilarni boshqarish") }}</a>
+  <a class="btn ikkinchi" href="{{ url_for('director_reports') }}"><i class="fa-solid fa-file-lines"></i> {{ _("Hisobotlar") }}</a></div></div>
 <div class="kab-toza">
   <div class="card"><h2>{{ _("Davomat statistikasi") }}</h2>
     {% set eng = [oylar|map(attribute=1)|max, 1]|max %}
-    <div class="ustunlar">{% for nom, n in oylar %}<div><b>{{ n }}</b><i style="height:{{ (n / eng * 140)|round|int }}px"></i>{{ _(nom)[:3] }}</div>{% endfor %}</div>
+    {% set n = [] %}{% for nom, x in oylar %}{% set y = n.append(_(nom)) %}{% endfor %}{{ grafik('line', n, oylar|map(attribute=1), _("Qoldirilgan darslar")) }}
   </div>
   <div class="card"><h2>{{ _("Guruhlar natijalari") }}</h2>
-    {% for x in guruhlar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ x.raqam }}</span><b>{{ x.ort if x.ort is not none else '—' }}</b></div>
-      <div class="kab-chiziq"><i style="width:{{ (x.ort or 0) * 20 }}%"></i></div>
-    {% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endfor %}
+    {% if guruhlar %}{{ grafik('bar', guruhlar|map(attribute='raqam'), guruhlar|map(attribute='ort'), _("O'rtacha baho"), 5) }}{% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endif %}
   </div>
 </div>
 {% endblock %}

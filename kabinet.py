@@ -1,4 +1,5 @@
 """O'quvchi kabineti (bosh sahifa, davomat, e'lonlar) va yozishmalar."""
+import calendar
 from datetime import date
 
 from flask import abort, flash, g, redirect, render_template, request, url_for
@@ -45,7 +46,10 @@ def register(app, q, one, run, rol, ortacha):
             if ort is not None:
                 fanlar.append((fan, ort))
         return render_template(
-            "kabinet.html", group=one("SELECT * FROM groups WHERE id=?", gid),
+            "kabinet.html", bugun=bugun, taqvim=calendar.monthcalendar(bugun.year, bugun.month),
+            vazifalar=q("""SELECT * FROM homework WHERE group_id=? AND muddat>=?
+                           ORDER BY muddat, id LIMIT 4""", gid, bugun.isoformat()),
+            group=one("SELECT * FROM groups WHERE id=?", gid),
             umumiy=ortacha(r["baho"] for r in baholar),
             soni=sum(r["baho"] != "N" for r in baholar),
             nb=sum(r["baho"] == "N" and r["sana"][:7] == bugun.isoformat()[:7] for r in baholar),

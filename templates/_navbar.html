@@ -25,7 +25,7 @@
 @media(max-width:800px){.nb-menu{order:3;width:100%;gap:18px}}
 </style>
 <div class="nb"><div class="nb-in">
-  {% if yangi_dizayn and g.user and not g.user.almashtirsin %}<button type="button" class="menyu-tugma" aria-label="Menu" aria-expanded="false"><b class="fa-solid fa-bars"></b></button>{% endif %}
+  {% if g.user and not g.user.almashtirsin %}<button type="button" class="menyu-tugma" aria-label="Menu" aria-expanded="false"><b class="fa-solid fa-bars"></b></button>{% endif %}
   <a class="nb-logo" href="{{ url_for('home_page') }}">
     <img src="{{ url_for('static', filename='img/icon.png') }}" alt="" width="42" height="42">
     {{ _('Elektron Kundalik') }} <span class="nb-badge">{{ _('Texnikum') }}</span></a>
@@ -46,18 +46,15 @@
     </details>
     {% if g.user %}
     <div class="nb-user">
-      {% if yangi_dizayn and not g.user.almashtirsin and g.user.rol != 'director' %}
-      {% set xabar_url = url_for('announcements') if g.user.rol == 'student' else url_for('chat') %}
-      <a class="nb-ikon" href="{{ xabar_url }}" title="{{ _("E'lonlar") if g.user.rol == 'student' else _('Xabarlar') }}"><b class="fa-solid fa-bell"></b>{% if yangi_xabar and g.user.rol != 'student' %}<i>{{ yangi_xabar }}</i>{% endif %}</a>
-      {% if g.user.rol == 'admin' %}<a class="nb-ikon" href="{{ url_for('settings_admin') }}" title="{{ _('Tizim sozlamalari') }}"><b class="fa-solid fa-gear"></b></a>{% endif %}
+      {% if not g.user.almashtirsin %}
+      <a class="nb-ikon" href="{{ url_for('notifications') }}" title="{{ _('Bildirishnomalar') }}" aria-label="{{ _('Bildirishnomalar') }}"><b class="fa-solid fa-bell"></b>{% if bildirishnoma %}<i>{{ '9+' if bildirishnoma > 9 else bildirishnoma }}</i>{% endif %}</a>
       {% endif %}
-      {% if g.user.rasm %}<img src="{{ url_for('avatar', v=g.user.rasm) }}" alt="" width="42" height="42" style="border-radius:50%;object-fit:cover">{% elif yangi_dizayn %}<span class="nb-ava" aria-hidden="true">{{ g.user.ism[:1] }}</span>{% endif %}
-      <span>{{ g.user.familiya }} {{ g.user.ism }}
+      <a class="nb-ikon" href="{{ url_for('settings_admin') if g.user.rol == 'admin' else url_for('parol') if g.user.rol == 'director' else url_for('profile') }}" title="{{ _('Sozlamalar') }}" aria-label="{{ _('Sozlamalar') }}"><b class="fa-solid fa-gear"></b></a>
+      {% if g.user.rasm %}<img class="nb-ava" src="{{ url_for('avatar', v=g.user.rasm) }}" alt="">{% else %}<span class="nb-ava" aria-hidden="true">{{ g.user.ism[:1] }}</span>{% endif %}
+      <span class="nb-ism">{{ g.user.familiya }} {{ g.user.ism }}
         <small>{{ _({'admin':'Administrator','teacher':"O'qituvchi",'student':"O'quvchi",'director':'Direktor'}[g.user.rol]) }}</small></span>
-      {% if g.user.rol in ('admin', 'director') %}{% if yangi_dizayn %}<a class="nb-ikon" href="{{ url_for('parol') }}" title="{{ _('Parol') }}" aria-label="{{ _('Parol') }}"><b class="fa-solid fa-key"></b></a>{% else %}<a class="nb-login" href="{{ url_for('parol') }}">{{ _('Parol') }}</a>{% endif %}
-      {% else %}{% if yangi_dizayn %}<a class="nb-ikon" href="{{ url_for('profile') }}" title="{{ _('Profil') }}" aria-label="{{ _('Profil') }}"><b class="fa-solid fa-user-gear"></b></a>{% else %}<a class="nb-login" href="{{ url_for('profile') }}">{{ _('Profil') }}</a>{% endif %}{% endif %}
       <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>{{ _('Chiqish') }}</button>
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="nb-ikon" title="{{ _('Chiqish') }}" aria-label="{{ _('Chiqish') }}"><b class="fa-solid fa-right-from-bracket"></b></button>
       </form>
     </div>
     {% else %}

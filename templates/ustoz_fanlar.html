@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Fanlarim") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Fanlarim") }}</h1><p>{{ fan }}</p></div>
+<div class="kab-toza">
+  {% for x in guruhlar %}
+  <div class="card"><span class="chip">{{ fan }}</span><h2>{{ x.g.raqam }} {{ _("guruh") }}</h2>
+    <div class="kab-qator"><span>{{ _("O'quvchilar") }}</span><b>{{ x.g.soni }}</b></div>
+    <div class="kab-qator"><span>{{ _("Haftalik darslar") }}</span><b>{{ x.dars }}</b></div>
+    <div class="kab-qator"><span>{{ _("O'rtacha baho") }}</span><b>{{ x.ort if x.ort is not none else '—' }}</b></div>
+    <div class="kab-qator"><span>{{ _("Qoldirilgan darslar") }}</span><b>{{ x.nb }}</b></div>
+    <div class="kab-qator"><span>{{ _("Uy vazifalari") }}</span><b>{{ x.vazifa }}</b></div>
+    <div class="row"><a class="btn" href="{{ url_for('journal', gid=x.g.id) }}">{{ _("Jurnal") }}</a><a class="btn ikkinchi" href="{{ url_for('take_attendance', guruh=x.g.id) }}">{{ _("Davomat") }}</a></div>
+  </div>
+  {% else %}<div class="card bosh-holat"><p>{{ _("Sizga hali guruh biriktirilmagan.") }}</p></div>{% endfor %}
+</div>
+{% endblock %}

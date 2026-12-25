@@ -1,17 +1,16 @@
 {% extends "base.html" %}
+{% from "_grafik.html" import grafik %}
 {% block title %}{{ _("O'zlashtirish tahlili") }}{% endblock %}
 {% block body %}
 {% set sarlavha = "O'zlashtirish tahlili" %}{% include "_dir_bosh.html" %}
 <div class="kab-toza">
   <div class="card"><h2>{{ _("Baholar taqsimoti") }}</h2>
-    {% if jami %}{% set a = sonlar['5'] / jami * 100 %}{% set b = a + sonlar['4'] / jami * 100 %}{% set c = b + sonlar['3'] / jami * 100 %}
-    <div class="halqa" style="background:conic-gradient(#16a34a 0 {{ a }}%,#2563eb {{ a }}% {{ b }}%,#f59e0b {{ b }}% {{ c }}%,#e11d48 {{ c }}% 100%)"><span><b>{{ jami }}</b>{{ _("Baholar soni") }}</span></div>
+    {% if jami %}{{ grafik('doughnut', sonlar.keys(), sonlar.values(), _("Baholar soni")) }}
     {% for k, n in sonlar.items() %}<div class="kab-qator"><span class="badge m{{ k }}">{{ k }}</span><span>{{ n }} · {{ (n / jami * 100)|round|int }}%</span></div>{% endfor %}
     {% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endif %}
   </div>
   <div class="card"><h2>{{ _("Fanlar bo'yicha o'rtacha") }}</h2>
-    {% for f, ort in fanlar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ f }}</span><b>{{ ort }}</b></div><div class="kab-chiziq"><i style="width:{{ ort * 20 }}%"></i></div>
-    {% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endfor %}
+    {% if fanlar %}{{ grafik('bar', fanlar|map(attribute=0), fanlar|map(attribute=1), _("O'rtacha baho"), 5) }}{% else %}<p class="muted">{{ _("Ma'lumot yo'q.") }}</p>{% endif %}
   </div>
   <div class="card"><h2>{{ _("E'tibor talab qiladigan o'quvchilar") }}</h2>
     <p class="muted">{{ _("O'rtachasi 3 dan past yoki 3 va undan ko'p dars qoldirgan.") }}</p>

@@ -8,6 +8,11 @@
     <input name="familiya" placeholder="{{ _('Familiyasi') }}" required><input name="ism" placeholder="{{ _('Ismi') }}" required><select name="rol" aria-label="{{ _('Rol') }}"><option value="admin">Administrator</option><option value="director">{{ _("Direktor") }}</option></select><button>{{ _("Qo'shish") }}</button>
   </form>
 </div>
+<div class="card"><h2>{{ _("Rollar va ruxsatlar") }}</h2><div class="scroll"><table class="te ruxsat">
+  <tr><th>{{ _("Imkoniyat") }}</th><th>Administrator</th><th>{{ _("Direktor") }}</th><th>{{ _("O'qituvchi") }}</th><th>{{ _("O'quvchi") }}</th></tr>
+  {% for nom, a, d, t, s in [("O'quvchi va o'qituvchilarni boshqarish",1,1,0,0),("Guruhlar, fanlar va dars jadvali",1,0,0,0),("Administrator va direktor hisoblari",1,0,0,0),("Tizim sozlamalari va zaxira nusxa",1,0,0,0),("Statistika va hisobotlar",0,1,0,0),("Baho va davomat kiritish",0,0,1,0),("Uy vazifasi va e'lon berish",0,0,1,0),("O'z baholari, davomati va vazifalarini ko'rish",0,0,0,1)] %}
+  <tr><td>{{ _(nom) }}</td>{% for x in [a, d, t, s] %}<td><i class="fa-solid fa-{{ 'check' if x else 'minus' }}" aria-label="{{ _('Ha') if x else _('Yo\'q') }}"></i></td>{% endfor %}</tr>{% endfor %}
+</table></div></div>
 <div class="card"><div class="scroll"><table>
   <tr><th>{{ _("Familiya, ism") }}</th><th>{{ _("Login") }}</th><th>{{ _("Rol") }}</th><th>{{ _("Holat") }}</th><th></th></tr>
   {% for u in users %}<tr><td>{{ u.familiya }} {{ u.ism }}</td><td><code>{{ u.login }}</code></td>

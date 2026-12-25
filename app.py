@@ -17,6 +17,7 @@ import kabinet
 import oqituvchi
 import admin_panel
 import direktor
+import ems
 from tarjima import TILLAR, _, til
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -132,6 +133,7 @@ def init_db():
         db().executescript(kabinet.SCHEMA)
         db().executescript(oqituvchi.SCHEMA)
         db().executescript(admin_panel.SCHEMA)
+        db().executescript(ems.SCHEMA)
         if not any(r["name"] == "faol" for r in q("PRAGMA table_info(users)")):
             run("ALTER TABLE users ADD COLUMN faol INTEGER NOT NULL DEFAULT 1")
         # eski bazaga rasm ustuni qo'shiladi
@@ -203,13 +205,13 @@ def before():
         return redirect(url_for("parol"))
 
 
-def rol(name):
+def rol(*nomlar):
     def deco(fn):
         @wraps(fn)
         def wrapper(*a, **kw):
             if not g.user:
                 return redirect(url_for("login"))
-            if g.user["rol"] != name:
+            if g.user["rol"] not in nomlar:
                 abort(403)
             return fn(*a, **kw)
         return wrapper
@@ -468,8 +470,11 @@ def avatar():
 
 # ---------- Admin ----------
 @app.route("/admin")
-@rol("admin")
+@rol("admin", "director")
 def admin():
+    # direktor faqat o'quvchi va o'qituvchilar ro'yxatini boshqaradi
+    if g.user["rol"] == "director" and request.args.get("tab") not in ("students", "teachers"):
+        abort(403)
     if not request.args:
         return bosh_panel()
     qidiruv = request.args.get("q", "").strip()
@@ -603,7 +608,7 @@ def group_delete(gid):
 
 @app.route("/admin/<any(student,teacher):turi>/yangi", methods=["GET", "POST"])
 @app.route("/admin/<any(student,teacher):turi>/<int:uid>", methods=["GET", "POST"])
-@rol("admin")
+@rol("admin", "director")
 def user_form(turi, uid=None):
     user = one("SELECT * FROM users WHERE id=? AND rol=?", uid, turi) if uid else None
     if uid and not user:
@@ -645,7 +650,7 @@ def user_form(turi, uid=None):
 
 
 @app.post("/admin/user/<int:uid>/<any(parol,ochirish):amal>")
-@rol("admin")
+@rol("admin", "director")
 def user_action(uid, amal):
     user = one("SELECT * FROM users WHERE id=? AND rol IN ('teacher','student')", uid)
     if not user:
@@ -786,6 +791,8 @@ jadval.register(app, q, one, db, rol)
 kabinet.register(app, q, one, run, rol, ortacha)
 oqituvchi.register(app, q, one, db, run, rol, ortacha)
 direktor.register(app, q, one, rol, ortacha)
+ems.register(app, q, one, run, rol)
+ems.tayyorlash(DB_PATH)
 bosh_panel = admin_panel.register(app, q, one, db, run, rol, ortacha, yangi_login, yangi_parol, ALOQA)
 
 

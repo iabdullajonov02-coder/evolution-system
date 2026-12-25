@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Uy vazifalari") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Uy vazifalari") }}</h1></div>
+<div class="card"><h2>{{ _("Yangi vazifa") }}</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="forma-qator">
+      <label>{{ _("Guruh") }} <select name="guruh" required>{% for x in groups %}<option value="{{ x.id }}">{{ x.raqam }}</option>{% endfor %}</select></label>
+      <label>{{ _("Muddat") }} <input type="date" name="muddat" min="{{ bugun }}" required></label>
+    </div>
+    <label>{{ _("Sarlavha") }} <input name="sarlavha" maxlength="150" required></label>
+    <label>{{ _("Vazifa matni") }} <textarea name="matn" rows="4" maxlength="3000" required></textarea></label>
+    <button {{ 'disabled' if not groups }}><i class="fa-solid fa-paper-plane"></i> {{ _("Vazifa berish") }}</button>
+  </form>
+</div>
+<div class="kab-toza">
+{% for v in vazifalar %}
+  <div class="card vazifa"><span class="chip">{{ v.raqam }} · {{ v.fan }}</span><h2>{{ v.sarlavha }}</h2><p>{{ v.matn }}</p>
+    <div class="vazifa-past"><span><i class="fa-regular fa-clock"></i> {{ sana_matn(v.muddat) }}</span>
+    <form method="post" action="{{ url_for('homework_delete', vid=v.id) }}" data-savol="{{ _("O'chirilsinmi? Bu amalni qaytarib bo'lmaydi.") }}" onsubmit="return confirm(this.dataset.savol)">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link danger">{{ _("O'chirish") }}</button></form></div>
+  </div>
+{% else %}<div class="card bosh-holat"><i class="fa-solid fa-book-open"></i><p>{{ _("Hozircha vazifa yo'q.") }}</p></div>{% endfor %}
+</div>
+{% endblock %}

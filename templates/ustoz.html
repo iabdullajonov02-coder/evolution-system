@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_grafik.html" import grafik %}
 {% block title %}{{ _("Bosh sahifa") }}{% endblock %}
 {% block body %}
 <div class="salom">
@@ -23,9 +24,7 @@
     {% for hafta in taqvim %}<tr>{% for kun in hafta %}<td{% if kun == bugun.day %} class="bugun"{% endif %}>{{ kun or '' }}</td>{% endfor %}</tr>{% endfor %}</table>
   </div>
   <div class="card"><h2>{{ _("Guruhlar bo'yicha o'rtacha") }}</h2>
-    {% for raqam, ort in ortachalar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ raqam }}</span><b>{{ ort if ort is not none else '—' }}</b></div>
-      <div class="kab-chiziq"><i style="width:{{ (ort or 0) * 20 }}%"></i></div>
-    {% else %}<p class="muted">{{ _("Sizga hali guruh biriktirilmagan.") }}</p>{% endfor %}
+    {% if ortachalar %}{{ grafik('bar', ortachalar|map(attribute=0), ortachalar|map(attribute=1), _("O'rtacha baho"), 5) }}{% else %}<p class="muted">{{ _("Sizga hali guruh biriktirilmagan.") }}</p>{% endif %}
   </div>
   <div class="card"><h2>{{ _("E'lonlar") }}</h2>
     {% for e in elonlar %}<div class="kab-qator"><span>{{ e.sarlavha }}</span><small class="muted">{{ e.raqam }}</small></div>

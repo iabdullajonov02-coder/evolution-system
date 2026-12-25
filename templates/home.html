@@ -41,7 +41,7 @@ footer a{display:block}
 @media(max-width:600px){.hero{height:460px}.hero h1{font-size:30px}.arrow{top:auto;bottom:80px}.thumbs{margin-top:0;padding-top:16px;gap:16px}}
 </style>
 </head>
-<body>
+<body class="ochiq bosh">
 {% include "_navbar.html" %}
 
 <div class="hero" id="hero">
@@ -117,5 +117,7 @@ $("next").onclick = () => show(cur + 1);
 show(0);
 </script>
 {% include "_ui.html" %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='glass.css', v=3) }}">
 </body>
 </html>

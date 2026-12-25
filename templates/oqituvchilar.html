@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ _("O'qituvchilarim") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("O'qituvchilarim") }}</h1></div>
+<div class="kab-toza">
+  {% for u in ustozlar %}
+  <div class="card ustoz-karta"><span class="katta-ava">{{ u.t.ism[:1] }}{{ u.t.familiya[:1] }}</span>
+    <h2>{{ u.t.familiya }} {{ u.t.ism }}</h2><span class="chip">{{ u.t.fan }}</span>
+    <p class="muted">{% if u.kunlar %}<i class="fa-regular fa-calendar"></i> {% for k in u.kunlar %}{{ _(k) }}{{ ', ' if not loop.last }}{% endfor %}{% else %}{{ _("Jadval hali kiritilmagan.") }}{% endif %}</p>
+    <a class="btn" href="{{ url_for('chat', kim=u.t.id) }}"><i class="fa-solid fa-comment"></i> {{ _("Xabar yozish") }}</a></div>
+  {% else %}<div class="card bosh-holat"><p>{{ _("Hozircha o'qituvchi yo'q.") }}</p></div>{% endfor %}
+</div>
+{% endblock %}

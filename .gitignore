@@ -26,3 +26,7 @@ venv/
 .DS_Store
 Thumbs.db
  
+# zaxira nusxalar va yuklangan fayllar
+*.bak
+avatars/
+static/uploads/

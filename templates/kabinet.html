@@ -1,32 +1,52 @@
 {% extends "base.html" %}
+{% from "_grafik.html" import grafik %}
 {% block title %}{{ _("Bosh sahifa") }}{% endblock %}
 {% block body %}
-<div class="kab-bosh"><h1>{{ _("Xush kelibsiz!") }} {{ g.user.ism }}</h1>
-  <p>{{ group.raqam }} {{ _("guruh") }} · {{ _(group.yonalish) }}</p></div>
-<div class="kab-sonlar">
-  <a href="{{ url_for('subjects') }}">{{ _("O'rtacha baho") }}<b>{{ umumiy if umumiy is not none else '—' }}</b></a>
-  <a href="{{ url_for('subjects') }}">{{ _("Baholar soni") }}<b>{{ soni }}</b></a>
-  <a href="{{ url_for('attendance') }}">{{ _("Shu oyda qoldirilgan") }}<b>{{ nb }}</b></a>
-  <a href="{{ url_for('chat') }}">{{ _("Yangi xabarlar") }}<b>{{ yangi_xabar }}</b></a>
+<div class="boshqaruv">
+<div class="boshqaruv-asos">
+  <div class="salom">
+    <div><small>{{ sana_matn(bugun.isoformat()) }}</small><h1>{{ _("Xush kelibsiz!") }} {{ g.user.ism }}</h1>
+      <p>{{ group.raqam }} {{ _("guruh") }} · {{ _(group.yonalish) }}</p></div>
+    <span class="fa-solid fa-graduation-cap" aria-hidden="true"></span>
+  </div>
+  <div class="kab-sonlar">
+    <a href="{{ url_for('subjects') }}"><i class="fa-solid fa-star"></i> {{ _("O'rtacha baho") }}<b>{{ umumiy if umumiy is not none else '—' }}</b></a>
+    <a href="{{ url_for('subjects') }}"><i class="fa-solid fa-list-ol"></i> {{ _("Baholar soni") }}<b>{{ soni }}</b></a>
+    <a href="{{ url_for('attendance') }}"><i class="fa-solid fa-user-clock"></i> {{ _("Shu oyda qoldirilgan") }}<b>{{ nb }}</b></a>
+    <a href="{{ url_for('chat') }}"><i class="fa-solid fa-comments"></i> {{ _("Yangi xabarlar") }}<b>{{ yangi_xabar }}</b></a>
+  </div>
+  <h2 class="bolim">{{ _("Fanlar bo'yicha o'rtacha") }}</h2>
+  <div class="fanlar">
+    {% for fan, ort in fanlar %}<a class="card fan" href="{{ url_for('subjects') }}"><span class="ikon"><i class="fa-solid fa-book"></i></span><b>{{ fan }}</b>
+      <div class="kab-chiziq"><i style="width:{{ ort * 20 }}%"></i></div><small>{{ ort }} / 5</small></a>
+    {% else %}<div class="card bosh-holat"><p>{{ _("Hozircha baholar yo'q.") }}</p></div>{% endfor %}
+  </div>
+  <div class="kab-toza">
+    {% if fanlar %}<div class="card"><h2>{{ _("O'zlashtirish") }}</h2>{{ grafik('bar', fanlar|map(attribute=0), fanlar|map(attribute=1), _("O'rtacha baho"), 5) }}</div>{% endif %}
+    <div class="card"><h2>{{ _("So'nggi baholar") }}</h2>
+      {% for r in songgi %}<div class="kab-qator"><span>{{ r.fan }}<br><small class="muted">{{ sana_matn(r.sana) }}</small></span><span class="badge m{{ r.baho }}">{{ r.baho }}</span></div>
+      {% else %}<p class="muted">{{ _("Hozircha baholar yo'q.") }}</p>{% endfor %}
+    </div>
+    <div class="card"><h2>{{ _("E'lonlar") }}</h2>
+      {% for e in ustoz_elonlari %}<div class="kab-qator"><a href="{{ url_for('announcements') }}">{{ e.sarlavha }}</a><small class="muted">{{ e.familiya }} {{ e.ism }}</small></div>{% endfor %}
+      {% for n in elonlar %}<div class="kab-qator"><a href="{{ url_for('news_detail', nid=n.id) }}">{{ n.sarlavha }}</a><small class="muted">{{ sana_matn(n.sana) }}</small></div>
+      {% else %}{% if not ustoz_elonlari %}<p class="muted">{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endif %}{% endfor %}
+    </div>
+  </div>
 </div>
-<div class="kab-toza">
+<div class="boshqaruv-yon">
+  <div class="card"><h2>{{ sana_matn(bugun.isoformat()) }}</h2>
+    <table class="taqvim"><tr>{% for k in ['Du','Se','Cho','Pa','Ju','Sha','Ya'] %}<th>{{ _(k) }}</th>{% endfor %}</tr>
+    {% for hafta in taqvim %}<tr>{% for kun in hafta %}<td{% if kun == bugun.day %} class="bugun"{% endif %}>{{ kun or '' }}</td>{% endfor %}</tr>{% endfor %}</table>
+  </div>
   <div class="card"><h2>{{ _("Bugungi darslar") }}</h2>
     {% for d in darslar %}<div class="kab-dars"><b>{{ d.fan }}</b>{{ d.boshi }} – {{ d.oxiri }}{% if d.xona %} · {{ d.xona }}{% endif %}<br><small>{{ d.oqituvchi }}</small></div>
     {% else %}<p class="muted">{{ _("Bugun dars yo'q.") }}</p>{% endfor %}
   </div>
-  <div class="card"><h2>{{ _("So'nggi baholar") }}</h2>
-    {% for r in songgi %}<div class="kab-qator"><span>{{ r.fan }}<br><small class="muted">{{ sana_matn(r.sana) }}</small></span><span class="badge m{{ r.baho }}">{{ r.baho }}</span></div>
-    {% else %}<p class="muted">{{ _("Hozircha baholar yo'q.") }}</p>{% endfor %}
+  <div class="card"><h2>{{ _("Uy vazifalari") }}</h2>
+    {% for v in vazifalar %}<a class="royxat" href="{{ url_for('my_homework') }}"><span class="ikon"><i class="fa-solid fa-pen"></i></span><span><b>{{ v.sarlavha }}</b><small>{{ v.fan }} · {{ sana_matn(v.muddat) }}</small></span></a>
+    {% else %}<p class="muted">{{ _("Hozircha vazifa yo'q.") }}</p>{% endfor %}
   </div>
-  <div class="card"><h2>{{ _("Fanlar bo'yicha o'rtacha") }}</h2>
-    {% for fan, ort in fanlar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ fan }}</span><b>{{ ort }}</b></div>
-      <div class="kab-chiziq"><i style="width:{{ ort * 20 }}%"></i></div>
-    {% else %}<p class="muted">{{ _("Hozircha baholar yo'q.") }}</p>{% endfor %}
-  </div>
-  <div class="card"><h2>{{ _("E'lonlar") }}</h2>
-    {% for e in ustoz_elonlari %}<div class="kab-qator"><a href="{{ url_for('announcements') }}">📌 {{ e.sarlavha }}</a><small class="muted">{{ e.familiya }} {{ e.ism }}</small></div>{% endfor %}
-    {% for n in elonlar %}<div class="kab-qator"><a href="{{ url_for('news_detail', nid=n.id) }}">{{ n.sarlavha }}</a><small class="muted">{{ sana_matn(n.sana) }}</small></div>
-    {% else %}<p class="muted">{{ _("Hozircha yangiliklar yo'q.") }}</p>{% endfor %}
-  </div>
+</div>
 </div>
 {% endblock %}

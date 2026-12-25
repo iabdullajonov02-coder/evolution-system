@@ -36,8 +36,15 @@ def register(app, q, one, db, run, rol, ortacha, yangi_login, yangi_parol, stand
                         WHERE u.group_id=?""", x["id"])
             guruhlar.append((x["raqam"], ortacha(r["baho"] for r in rows),
                              sum(r["baho"] == "N" and r["sana"].startswith(oy) for r in rows)))
+        nomlar = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul",
+                  "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"]
+        faoliyat = []
+        for i in range(5, -1, -1):
+            y, m = divmod(bugun.year * 12 + bugun.month - 1 - i, 12)
+            n = one("SELECT count(*) n FROM grades WHERE substr(sana,1,7)=?", f"{y}-{m + 1:02d}")["n"]
+            faoliyat.append((_(nomlar[m]), n))
         return render_template(
-            "admin_bosh.html", sana=sana, guruhlar=guruhlar,
+            "admin_bosh.html", faoliyat=faoliyat, sana=sana, guruhlar=guruhlar,
             guruh_soni=len(guruhlar), eng_nb=max([x[2] for x in guruhlar] + [1]),
             songgi=q("""SELECT gr.*, u.familiya, u.ism FROM grades gr JOIN users u ON u.id=gr.student_id
                         ORDER BY gr.id DESC LIMIT 6"""),

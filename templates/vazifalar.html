@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Uy vazifalari") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Uy vazifalari") }}</h1></div>
+{% for nom, royxat in [("Bajarilishi kerak", faol), ("Muddati o'tgan", eski)] %}
+{% if royxat or loop.first %}
+<h2 class="bolim">{{ _(nom) }}</h2>
+<div class="kab-toza">
+  {% for v in royxat %}
+  <div class="card vazifa"><span class="chip">{{ v.fan }}</span><h2>{{ v.sarlavha }}</h2><p>{{ v.matn }}</p>
+    <div class="vazifa-past"><span><i class="fa-regular fa-clock"></i> {{ sana_matn(v.muddat) }}</span><small class="muted">{{ v.familiya }} {{ v.ism }}</small></div></div>
+  {% else %}<div class="card bosh-holat"><i class="fa-solid fa-circle-check"></i><p>{{ _("Hozircha vazifa yo'q.") }}</p></div>{% endfor %}
+</div>
+{% endif %}{% endfor %}
+{% endblock %}

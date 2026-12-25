@@ -1,9 +1,9 @@
 {% if g.user.rol == 'student' %}
-  {% set bandlar = [('student','house','Bosh sahifa'),('timetable','calendar-days','Dars jadvali'),('subjects','book-open','Fanlar va baholar'),('attendance','clipboard-check','Davomat'),('announcements','bullhorn',"E'lonlar"),('chat','comments','Xabarlar'),('profile','user','Shaxsiy profil')] %}
+  {% set bandlar = [('student','house','Bosh sahifa'),('timetable','calendar-days','Dars jadvali'),('subjects','book-open','Fanlar va baholar'),('my_homework','list-check','Uy vazifalari'),('my_teachers','chalkboard-user',"O'qituvchilarim"),('attendance','clipboard-check','Davomat'),('announcements','bullhorn',"E'lonlar"),('notifications','bell','Bildirishnomalar'),('chat','comments','Xabarlar'),('profile','user','Shaxsiy profil')] %}
 {% elif g.user.rol == 'teacher' %}
-  {% set bandlar = [('teacher','house','Bosh sahifa'),('my_groups','users','Biriktirilgan guruhlar'),('my_timetable','calendar-days','Dars jadvali'),('grade_groups','pen-to-square','Baholarni kiritish'),('take_attendance','clipboard-check','Davomatni belgilash'),('results','chart-column',"O'quvchilar natijalari"),('post_notice','bullhorn',"E'lon joylashtirish"),('chat','comments','Xabarlar'),('profile','user','Shaxsiy profil')] %}
+  {% set bandlar = [('teacher','house','Bosh sahifa'),('my_groups','users','Mening guruhlarim'),('my_subjects','book-open','Fanlarim'),('my_timetable','calendar-days','Dars jadvali'),('grade_groups','pen-to-square','Baholarni kiritish'),('homework_admin','list-check','Uy vazifalari'),('take_attendance','clipboard-check','Davomatni belgilash'),('results','chart-column',"O'quvchilar natijalari"),('post_notice','bullhorn',"E'lon joylashtirish"),('notifications','bell','Bildirishnomalar'),('chat','comments','Xabarlar'),('profile','user','Shaxsiy profil')] %}
 {% elif g.user.rol == 'director' %}
-  {% set bandlar = [('director','house','Bosh sahifa'),('director_students','user-graduate',"O'quvchilar statistikasi"),('director_teachers','chalkboard-user',"O'qituvchilar faoliyati"),('director_groups','users','Guruhlar natijalari'),('director_attendance','clipboard-check','Davomat statistikasi'),('director_analysis','chart-column',"O'zlashtirish tahlili"),('director_reports','file-lines','Hisobotlar'),('director_monitoring','tower-broadcast','Texnikum monitoringi')] %}
+  {% set bandlar = [('director','house','Bosh sahifa'),('director_students','user-graduate',"O'quvchilar statistikasi"),('director_teachers','chalkboard-user',"O'qituvchilar faoliyati"),('director_groups','users','Guruhlar natijalari'),('director_attendance','clipboard-check','Davomat statistikasi'),('director_analysis','chart-column',"O'zlashtirish tahlili"),('director_reports','file-lines','Hisobotlar'),('director_monitoring','tower-broadcast','Texnikum monitoringi'),('notifications','bell','Bildirishnomalar')] %}
 {% else %}
   {% set bandlar = [] %}
 {% endif %}
@@ -12,6 +12,11 @@
   <a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep or (ep == 'grade_groups' and request.endpoint == 'journal') }}"><b class="fa-solid fa-{{ belgi }}" aria-hidden="true"></b>{{ _(nom) }}
     {% if ep == 'chat' and yangi_xabar %}<i>{{ yangi_xabar }}</i>{% endif %}</a>
   {% endfor %}
+  {% if g.user.rol == 'director' %}
+  {% for tab, belgi, nom in [('students','user-pen',"O'quvchilarni boshqarish"),('teachers','user-tie',"O'qituvchilarni boshqarish")] %}
+  <a href="{{ url_for('admin', tab=tab) }}" class="{{ 'on' if request.endpoint == 'admin' and request.args.get('tab') == tab }}"><b class="fa-solid fa-{{ belgi }}" aria-hidden="true"></b>{{ _(nom) }}</a>
+  {% endfor %}
+  {% endif %}
   {% if g.user.rol == 'admin' %}
   {% for ep, kw, belgi, nom in [('admin',{},'house','Bosh sahifa'),('admin',{'tab':'students'},'user-graduate',"O'quvchilarni boshqarish"),('admin',{'tab':'teachers'},'chalkboard-user',"O'qituvchilarni boshqarish"),('admin',{'tab':'groups'},'users',"Guruhlar va yo'nalishlar"),('subjects_admin',{},'book-open','Fanlar va dars jadvallari'),('control',{},'chart-column','Baholar va davomat nazorati'),('users_admin',{},'key','Foydalanuvchilar va rollar'),('admin',{'tab':'news'},'bullhorn','Yangiliklar'),('admin',{'tab':'messages'},'envelope','Saytdan kelgan xabarlar'),('chat',{},'comments','Yozishmalar'),('settings_admin',{},'gear','Tizim sozlamalari')] %}
   {% set t = request.args.get('tab') %}{% set t = 'groups' if t == 'directions' else t %}

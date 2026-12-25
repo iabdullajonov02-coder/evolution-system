@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_grafik.html" import grafik %}
 {% block title %}{{ _("Boshqaruv") }}{% endblock %}
 {% block body %}
 <div class="kab-bosh"><h1>{{ _("Administrator paneli") }}</h1><p>{{ g.user.familiya }} {{ g.user.ism }}</p></div>
@@ -17,13 +18,13 @@
   </div>
 </div>
 <div class="kab-toza">
+  <div class="card"><h2>{{ _("Tizim faoliyati: jurnal yozuvlari") }}</h2>{{ grafik('line', faoliyat|map(attribute=0), faoliyat|map(attribute=1), _("Yozuvlar soni")) }}</div>
+  <div class="card"><h2>{{ _("Foydalanuvchilar") }}</h2>{{ grafik('doughnut', [_("O'quvchi"), _("O'qituvchi"), "Administrator", _("Direktor")], [sana.get('student',0), sana.get('teacher',0), sana.get('admin',0), sana.get('director',0)], _("Foydalanuvchilar")) }}</div>
   <div class="card"><h2>{{ _("Guruhlar bo'yicha o'rtacha") }}</h2>
-    {% for raqam, ort, nb in guruhlar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ raqam }}</span><b>{{ ort if ort is not none else '—' }}</b></div>
-      <div class="kab-chiziq"><i style="width:{{ (ort or 0) * 20 }}%"></i></div>
-    {% else %}<p class="muted">{{ _("Avval guruh qo'shing.") }}</p>{% endfor %}
+    {% if guruhlar %}{{ grafik('bar', guruhlar|map(attribute=0), guruhlar|map(attribute=1), _("O'rtacha baho"), 5) }}{% else %}<p class="muted">{{ _("Avval guruh qo'shing.") }}</p>{% endif %}
   </div>
   <div class="card"><h2>{{ _("Shu oyda qoldirilgan") }}</h2>
-    <div class="ustunlar">{% for raqam, ort, nb in guruhlar %}<div><b>{{ nb }}</b><i style="height:{{ (nb / eng_nb * 140)|round|int }}px"></i>{{ raqam }}</div>{% endfor %}</div>
+    {{ grafik('bar', guruhlar|map(attribute=0), guruhlar|map(attribute=2), _("Qoldirilgan darslar")) }}
   </div>
   <div class="card"><h2>{{ _("Bugungi darslar") }}</h2>
     <div style="max-height:260px;overflow:auto">{% for d in darslar %}<div class="kab-dars"><b>{{ d.raqam }} · {{ d.fan }}</b>{{ d.boshi }} – {{ d.oxiri }}{% if d.xona %} · {{ d.xona }}{% endif %}</div>
