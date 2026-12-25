@@ -1,0 +1,50 @@
+body.kab{background:linear-gradient(160deg,#2b7cc7,#06437f) fixed}
+.kab-ichi{display:grid;grid-template-columns:264px minmax(0,1fr);gap:20px;max-width:1400px;margin:0 auto;padding:20px 16px;align-items:start}
+.kab-ichi>main{max-width:none;margin:0;padding:0;min-width:0}
+.kab-menyu{position:sticky;top:104px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 18px 44px rgba(6,45,100,.28)}
+.kab-menyu a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;color:#26344f;font-weight:600;line-height:1.3}
+.kab-menyu a:hover{background:#eef2f7}
+.kab-menyu a.on{background:#0f4c81;color:#fff}
+.kab-menyu i{margin-left:auto;background:#e11d48;color:#fff;border-radius:99px;padding:0 8px;font:700 12px/20px sans-serif}
+.kab-bosh{color:#fff;margin:0 0 16px}
+.kab-bosh h1{margin:0 0 4px;font-size:28px}
+.kab-bosh p{margin:0;color:#dbeafe}
+.kab-sonlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:16px}
+.kab-sonlar>a,.kab-sonlar>div{background:#fff;border-radius:16px;padding:18px 20px;color:#5b6478;box-shadow:0 8px 28px rgba(6,45,100,.2)}
+.kab-sonlar b{display:block;font-size:32px;color:#0f4c81}
+.kab-toza{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.kab-toza>.card{margin:0;min-width:0}
+.kab-dars{border-left:4px solid #1a6fd4;background:#eff6ff;border-radius:8px;padding:10px 12px;margin-top:8px}
+.kab-dars b{display:block;color:#0f4c81}
+.kab-qator{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}
+.kab-chiziq{height:8px;border-radius:99px;background:#e2e8f0;margin:2px 0 10px}
+.kab-chiziq i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1a6fd4,#0f4c81)}
+.ustunlar{display:flex;gap:12px;align-items:flex-end;height:190px}
+.ustunlar div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:#64748b}
+.ustunlar i{display:block;width:100%;max-width:54px;min-height:3px;border-radius:8px 8px 0 0;background:linear-gradient(#e11d48,#be123c)}
+.chat{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;margin:0 auto;max-width:1200px;align-items:start}
+.chat>.card{margin:0;min-width:0}
+.chat-odam{max-height:65vh;overflow:auto}
+.chat-odam a{display:block;padding:10px 12px;border-radius:10px;color:#26344f}
+.chat-odam a.on{background:#e0ecff}
+.chat-odam small{display:block;color:#64748b}
+.chat-odam i{float:right;background:#e11d48;color:#fff;border-radius:99px;padding:0 8px;font:700 12px/20px sans-serif}
+.chat-oyna{display:flex;flex-direction:column;gap:8px;height:50vh;overflow:auto;margin-bottom:12px}
+.pufak{max-width:75%;align-self:flex-start;background:#eef2f7;border-radius:14px;padding:9px 13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pufak.meniki{align-self:flex-end;background:#0f4c81;color:#fff}
+.pufak small{display:block;opacity:.7;font-size:11px}
+@media(max-width:900px){.kab-ichi{grid-template-columns:minmax(0,1fr)}.kab-menyu{position:static;display:flex;overflow-x:auto;gap:4px}.kab-menyu a{white-space:nowrap}.chat{grid-template-columns:minmax(0,1fr)}.chat-odam{max-height:200px}}
+/* eski "Fanlar va baholar" sarlavhasi ko'k fonda o'qilsin */
+body.kab main>.head{color:#fff}
+body.kab main>.head .muted{color:#dbeafe}
+body.kab main>.head .month a{background:#fff;color:#0f4c81}
+.salom{display:flex;justify-content:space-between;align-items:center;gap:16px;background:linear-gradient(120deg,#fff 40%,#dbeafe);border-radius:18px;padding:26px 30px;margin-bottom:16px;box-shadow:0 8px 28px rgba(6,45,100,.2)}
+.salom h1{margin:0 0 8px;color:#0f4c81}
+.salom .btn{background:#0f4c81}
+.salom>span{font-size:96px;line-height:1}
+.taqvim{table-layout:fixed}
+.taqvim th,.taqvim td{text-align:center;padding:6px 0;border:0;background:none}
+.taqvim td.bugun{background:#0f4c81!important;color:#fff;border-radius:99px;font-weight:700}
+label.check.kab-qator{display:flex;margin:0;cursor:pointer}
+.kab-qator form{margin:0}
+@media(max-width:600px){.salom>span{display:none}}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Fanlar va dars jadvallari") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Fanlar va dars jadvallari") }}</h1></div>
+{% set csrf %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endset %}
+<div class="card"><h2>{{ _("Dars jadvali") }}</h2>
+  <div class="row">{% for x in groups %}<a class="btn" href="{{ url_for('timetable_edit', guruh=x.id) }}">{{ x.raqam }}</a>
+    {% else %}<p class="muted">{{ _("Avval guruh qo'shing.") }}</p>{% endfor %}</div>
+</div>
+<div class="card"><h2>{{ _("Fanlar") }}</h2>
+  <form method="post" class="row">{{ csrf|safe }}<input type="hidden" name="amal" value="qoshish">
+    <input name="nom" placeholder="{{ _('Fan nomi') }}" maxlength="150" required><button>{{ _("Qo'shish") }}</button></form>
+  <div class="scroll"><table>
+    <tr><th>{{ _("Fan nomi") }}</th><th>{{ _("O'qituvchilar") }}</th><th>{{ _("Jadvaldagi darslar") }}</th><th></th></tr>
+    {% for f in fanlar %}<tr>
+      <td><form method="post" style="display:flex;gap:8px;min-width:260px">{{ csrf|safe }}<input type="hidden" name="amal" value="nomlash"><input type="hidden" name="id" value="{{ f.id }}">
+        <input name="nom" value="{{ f.nom }}" maxlength="150" style="flex:1" required><button class="link">{{ _("Saqlash") }}</button></form></td>
+      <td>{{ f.ustoz }}</td><td>{{ f.dars }}</td>
+      <td><form method="post" data-savol="{{ _('O\'chirish') }}?" onsubmit="return confirm(this.dataset.savol)">{{ csrf|safe }}<input type="hidden" name="amal" value="ochirish"><input type="hidden" name="id" value="{{ f.id }}"><button class="link danger">{{ _("O'chirish") }}</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">{{ _("Hozircha fanlar yo'q.") }}</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

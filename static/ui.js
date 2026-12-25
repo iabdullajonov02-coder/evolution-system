@@ -105,7 +105,7 @@
 
   // forma ikki marta yuborilmasin
   document.addEventListener("submit", e => {
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || e.target.dataset.oddiy) return;
     e.target.querySelector("button:not([type=button])")?.classList.add("yuklanmoqda");
   });
   addEventListener("pageshow", () => hammasi(".yuklanmoqda").forEach(b => b.classList.remove("yuklanmoqda")));

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Tizim sozlamalari") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Tizim sozlamalari") }}</h1></div>
+<div class="kab-toza">
+  <div class="card"><h2>{{ _("Aloqa sahifasi ma'lumotlari") }}</h2>
+    <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label>{{ _("Telefon") }} <input name="telefon" value="{{ aloqa.telefon }}" maxlength="200"></label>
+      <label>{{ _("Elektron pochta") }} <input name="pochta" type="email" value="{{ aloqa.pochta }}" maxlength="200"></label>
+      <label>{{ _("Manzil") }} <input name="manzil" value="{{ aloqa.manzil }}" maxlength="200"></label>
+      <button>{{ _("Saqlash") }}</button></form>
+  </div>
+  <div class="card"><h2>{{ _("Zaxira nusxa") }}</h2>
+    <p class="muted">{{ _("Butun baza yuklab olinadi. Unda shaxsiy ma'lumotlar bor, begonaga bermang. Rasmlar bu faylga kirmaydi.") }}</p>
+    <form method="post" action="{{ url_for('backup') }}" data-oddiy="1"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>{{ _("Bazani yuklab olish") }}</button></form>
+  </div>
+</div>
+{% endblock %}

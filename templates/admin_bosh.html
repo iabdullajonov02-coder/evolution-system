@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Boshqaruv") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Administrator paneli") }}</h1><p>{{ g.user.familiya }} {{ g.user.ism }}</p></div>
+<div class="kab-sonlar">
+  <a href="{{ url_for('admin', tab='students') }}">🎓 {{ _("O'quvchilar") }}<b>{{ sana.get('student', 0) }}</b></a>
+  <a href="{{ url_for('admin', tab='teachers') }}">👩‍🏫 {{ _("O'qituvchilar") }}<b>{{ sana.get('teacher', 0) }}</b></a>
+  <a href="{{ url_for('admin', tab='groups') }}">👥 {{ _("Guruhlar") }}<b>{{ guruh_soni }}</b></a>
+  <a href="{{ url_for('users_admin') }}">🔑 {{ _("Administrator") }}<b>{{ sana.get('admin', 0) }}</b></a>
+</div>
+<div class="card"><h2>{{ _("Tezkor amallar") }}</h2>
+  <div class="row">
+    <a class="btn" href="{{ url_for('user_form', turi='student') }}">+ {{ _("O'quvchi qo'shish") }}</a>
+    <a class="btn" href="{{ url_for('user_form', turi='teacher') }}">+ {{ _("O'qituvchi qo'shish") }}</a>
+    <a class="btn" href="{{ url_for('timetable_edit') }}">{{ _("Dars jadvali") }}</a>
+    <a class="btn" href="{{ url_for('admin', tab='news') }}">{{ _("Yangiliklar") }}</a>
+  </div>
+</div>
+<div class="kab-toza">
+  <div class="card"><h2>{{ _("Guruhlar bo'yicha o'rtacha") }}</h2>
+    {% for raqam, ort, nb in guruhlar %}<div class="kab-qator" style="border:0;padding:4px 0"><span>{{ raqam }}</span><b>{{ ort if ort is not none else '—' }}</b></div>
+      <div class="kab-chiziq"><i style="width:{{ (ort or 0) * 20 }}%"></i></div>
+    {% else %}<p class="muted">{{ _("Avval guruh qo'shing.") }}</p>{% endfor %}
+  </div>
+  <div class="card"><h2>{{ _("Shu oyda qoldirilgan") }}</h2>
+    <div class="ustunlar">{% for raqam, ort, nb in guruhlar %}<div><b>{{ nb }}</b><i style="height:{{ (nb / eng_nb * 140)|round|int }}px"></i>{{ raqam }}</div>{% endfor %}</div>
+  </div>
+  <div class="card"><h2>{{ _("Bugungi darslar") }}</h2>
+    <div style="max-height:260px;overflow:auto">{% for d in darslar %}<div class="kab-dars"><b>{{ d.raqam }} · {{ d.fan }}</b>{{ d.boshi }} – {{ d.oxiri }}{% if d.xona %} · {{ d.xona }}{% endif %}</div>
+    {% else %}<p class="muted">{{ _("Bugun dars yo'q.") }}</p>{% endfor %}</div>
+  </div>
+  <div class="card"><h2>{{ _("So'nggi baholar") }}</h2>
+    {% for r in songgi %}<div class="kab-qator"><span>{{ r.familiya }} {{ r.ism }}<br><small class="muted">{{ r.fan }} · {{ sana_matn(r.sana) }}</small></span><span class="badge m{{ r.baho }}">{{ r.baho }}</span></div>
+    {% else %}<p class="muted">{{ _("Hozircha baholar yo'q.") }}</p>{% endfor %}
+  </div>
+  <div class="card"><h2>{{ _("Xabarlar") }}</h2>
+    {% for m in xatlar %}<div class="kab-qator"><span><b>{{ m.ism }}</b><br><small class="muted">{{ m.matn|truncate(60) }}</small></span></div>
+    {% else %}<p class="muted">{{ _("Hozircha xabar yo'q.") }}</p>{% endfor %}
+    <p><a href="{{ url_for('admin', tab='messages') }}">{{ _("Ochish") }} →</a></p>
+  </div>
+</div>
+{% endblock %}

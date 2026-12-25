@@ -12,12 +12,9 @@
 </td>
 {% endmacro %}
 {% block body %}
-<nav class="tabs">
-  {% for k, n in [('students',"O'quvchilar"),('teachers',"O'qituvchilar"),('groups','Guruhlar'),('directions',"Yo'nalishlar"),('news','Yangiliklar'),('messages','Xabarlar')] %}
-  <a href="{{ url_for('admin', tab=k) }}" class="{{ 'on' if tab==k }}">{{ _(n) }}</a>
-  {% endfor %}
-  <a href="{{ url_for('timetable_edit') }}">{{ _("Dars jadvali") }}</a>
-</nav>
+{% if tab in ('groups', 'directions') %}<nav class="tabs">
+  {% for k, n in [('groups','Guruhlar'),('directions',"Yo'nalishlar")] %}<a href="{{ url_for('admin', tab=k) }}" class="{{ 'on' if tab==k }}">{{ _(n) }}</a>{% endfor %}
+</nav>{% endif %}
 <div class="card">
 {% if tab == 'groups' %}
   <h2>{{ _("Guruhlar") }}</h2>

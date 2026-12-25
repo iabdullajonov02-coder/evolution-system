@@ -1,11 +1,20 @@
 {% if g.user.rol == 'student' %}
   {% set bandlar = [('student','🏠','Bosh sahifa'),('timetable','📅','Dars jadvali'),('subjects','📚','Fanlar va baholar'),('attendance','✅','Davomat'),('announcements','📢',"E'lonlar"),('chat','💬','Xabarlar'),('profile','👤','Shaxsiy profil')] %}
-{% else %}
+{% elif g.user.rol == 'teacher' %}
   {% set bandlar = [('teacher','🏠','Bosh sahifa'),('my_groups','👥','Biriktirilgan guruhlar'),('my_timetable','📅','Dars jadvali'),('grade_groups','✏️','Baholarni kiritish'),('take_attendance','✅','Davomatni belgilash'),('results','📊',"O'quvchilar natijalari"),('post_notice','📢',"E'lon joylashtirish"),('chat','💬','Xabarlar'),('profile','👤','Shaxsiy profil')] %}
+{% else %}
+  {% set bandlar = [] %}
 {% endif %}
 <aside class="kab-menyu">
   {% for ep, belgi, nom in bandlar %}
   <a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep or (ep == 'grade_groups' and request.endpoint == 'journal') }}"><span>{{ belgi }}</span>{{ _(nom) }}
     {% if ep == 'chat' and yangi_xabar %}<i>{{ yangi_xabar }}</i>{% endif %}</a>
   {% endfor %}
+  {% if g.user.rol == 'admin' %}
+  {% for ep, kw, belgi, nom in [('admin',{},'🏠','Bosh sahifa'),('admin',{'tab':'students'},'🎓',"O'quvchilarni boshqarish"),('admin',{'tab':'teachers'},'👩‍🏫',"O'qituvchilarni boshqarish"),('admin',{'tab':'groups'},'👥',"Guruhlar va yo'nalishlar"),('subjects_admin',{},'📚','Fanlar va dars jadvallari'),('control',{},'📊','Baholar va davomat nazorati'),('users_admin',{},'🔑','Foydalanuvchilar va rollar'),('admin',{'tab':'news'},'📢','Yangiliklar'),('admin',{'tab':'messages'},'✉️','Saytdan kelgan xabarlar'),('chat',{},'💬','Yozishmalar'),('settings_admin',{},'⚙️','Tizim sozlamalari')] %}
+  {% set t = request.args.get('tab') %}{% set t = 'groups' if t == 'directions' else t %}
+  <a href="{{ url_for(ep, **kw) }}" class="{{ 'on' if (request.endpoint == ep and (ep != 'admin' or t == kw.get('tab'))) or (ep == 'subjects_admin' and request.endpoint == 'timetable_edit') }}"><span>{{ belgi }}</span>{{ _(nom) }}
+    {% if ep == 'chat' and yangi_xabar %}<i>{{ yangi_xabar }}</i>{% endif %}</a>
+  {% endfor %}
+  {% endif %}
 </aside>

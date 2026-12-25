@@ -10,7 +10,8 @@
     <label>{{ _("Familiyasi") }} <input name="familiya" required value="{{ request.form.familiya or (user.familiya if user else '') }}"></label>
     <label>{{ _("Ismi") }} <input name="ism" required value="{{ request.form.ism or (user.ism if user else '') }}"></label>
     {% if turi=='teacher' %}
-      <label>{{ _("Fani") }} <input name="fan" required value="{{ request.form.fan or (user.fan if user else '') }}"></label>
+      <label>{{ _("Fani") }} <input name="fan" list="fanlar" required value="{{ request.form.fan or (user.fan if user else '') }}"></label>
+      <datalist id="fanlar">{% for f in fan_royxati() %}<option value="{{ f }}">{% endfor %}</datalist>
       <fieldset><legend>{{ _("Dars beradigan guruhlari") }}</legend>
         {% for r in groups %}<label class="check"><input type="checkbox" name="guruh" value="{{ r.id }}"
           {{ 'checked' if r.id in tanlangan }}> {{ r.raqam }} — {{ _(r.yonalish) }}</label>{% endfor %}

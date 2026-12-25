@@ -15,6 +15,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import jadval
 import kabinet
 import oqituvchi
+import admin_panel
 from tarjima import TILLAR, _, til
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -129,6 +130,9 @@ def init_db():
         db().executescript(jadval.SCHEMA)
         db().executescript(kabinet.SCHEMA)
         db().executescript(oqituvchi.SCHEMA)
+        db().executescript(admin_panel.SCHEMA)
+        if not any(r["name"] == "faol" for r in q("PRAGMA table_info(users)")):
+            run("ALTER TABLE users ADD COLUMN faol INTEGER NOT NULL DEFAULT 1")
         # eski bazaga rasm ustuni qo'shiladi
         if not any(r["name"] == "rasm" for r in q("PRAGMA table_info(news)")):
             run("ALTER TABLE news ADD COLUMN rasm TEXT")
@@ -188,7 +192,7 @@ def before():
     if "uid" in session:
         user = one("SELECT * FROM users WHERE id=?", session["uid"])
         # parol o'zgarsa, eski sessiyalar bekor bo'ladi
-        if user and session.get("ph") == user["parol"][-16:]:
+        if user and user["faol"] and session.get("ph") == user["parol"][-16:]:
             g.user = user
         else:
             session.clear()
@@ -214,7 +218,7 @@ XATOLAR = {}  # (ip, login) -> [urinishlar soni, vaqt]
 
 
 ROLE_LABELS = {
-    "admin": "Rahbariyat",
+    "admin": "Administrator",
     "teacher": "O'qituvchi",
     "student": "O'quvchi",
 }
@@ -318,7 +322,7 @@ def contact():
             YUBORILGAN[request.remote_addr] = vaqtlar + [hozir]
             flash(_("Xabaringiz yuborildi. Rahmat!"), "ok")
             return redirect(url_for("contact"))
-    return render_template("aloqa.html", aloqa=ALOQA, forma=forma)
+    return render_template("aloqa.html", aloqa=admin_panel.aloqa_malumot(q, ALOQA), forma=forma)
 
 
 @app.route("/kirish", methods=["GET", "POST"])
@@ -342,7 +346,9 @@ def login():
         else:
             user = one("SELECT * FROM users WHERE login=?", name)
             if user and check_password_hash(user["parol"], request.form.get("parol", "")):
-                if rol_talab and user["rol"] != rol_talab:
+                if not user["faol"]:
+                    flash(_("Hisobingiz bloklangan. Administratorga murojaat qiling."), "xato")
+                elif rol_talab and user["rol"] != rol_talab:
                     flash(_("Bu login {r} bo'limiga tegishli. Iltimos, {r} bo'limini tanlang.")
                           .format(r=_(ROLE_LABELS[user["rol"]])), "xato")
                 else:
@@ -461,6 +467,8 @@ def avatar():
 @app.route("/admin")
 @rol("admin")
 def admin():
+    if not request.args:
+        return bosh_panel()
     qidiruv = request.args.get("q", "").strip()
     gid = request.args.get("guruh", type=int)
     students = q("""SELECT u.*, gr.raqam, gr.yonalish FROM users u
@@ -774,6 +782,7 @@ def subjects():
 jadval.register(app, q, one, db, rol)
 kabinet.register(app, q, one, run, rol, ortacha)
 oqituvchi.register(app, q, one, db, run, rol, ortacha)
+bosh_panel = admin_panel.register(app, q, one, db, run, rol, ortacha, yangi_login, yangi_parol, ALOQA)
 
 
 if __name__ == "__main__":

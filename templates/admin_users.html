@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Foydalanuvchilar va rollar") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Foydalanuvchilar va rollar") }}</h1></div>
+<div class="card"><h2>{{ _("Yangi administrator") }}</h2>
+  <form method="post" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="amal" value="yangi_admin">
+    <input name="familiya" placeholder="{{ _('Familiyasi') }}" required><input name="ism" placeholder="{{ _('Ismi') }}" required><button>{{ _("Qo'shish") }}</button>
+  </form>
+</div>
+<div class="card"><div class="scroll"><table>
+  <tr><th>{{ _("Familiya, ism") }}</th><th>{{ _("Login") }}</th><th>{{ _("Rol") }}</th><th>{{ _("Holat") }}</th><th></th></tr>
+  {% for u in users %}<tr><td>{{ u.familiya }} {{ u.ism }}</td><td><code>{{ u.login }}</code></td>
+    <td>{{ _({'admin':'Administrator','teacher':"O'qituvchi",'student':"O'quvchi"}[u.rol]) }}</td>
+    <td><span class="badge {{ 'm5' if u.faol else 'mN' }}">{{ _("Faol") if u.faol else _("Bloklangan") }}</span></td>
+    <td class="actions">{% if u.id != g.user.id %}
+      {% set tugmalar = [('blok', _("Bloklash") if u.faol else _("Blokdan chiqarish")), ('parol', _("Yangi parol"))] + ([('admin_ochirish', _("O'chirish"))] if u.rol == 'admin' else []) %}
+      {% for amal, nom in tugmalar %}<form method="post" data-savol="{{ nom }}?" onsubmit="return confirm(this.dataset.savol)">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="amal" value="{{ amal }}"><input type="hidden" name="id" value="{{ u.id }}">
+        <button class="link {{ 'danger' if amal == 'admin_ochirish' }}">{{ nom }}</button></form>{% endfor %}
+    {% endif %}</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

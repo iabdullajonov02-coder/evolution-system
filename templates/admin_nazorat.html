@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Baholar va davomat nazorati") }}{% endblock %}
+{% block body %}
+<div class="kab-bosh"><h1>{{ _("Baholar va davomat nazorati") }}</h1></div>
+<div class="card">
+  <form class="row"><select name="guruh" aria-label="{{ _('Guruh') }}">{% for x in groups %}<option value="{{ x.id }}" {{ 'selected' if x.id == gid }}>{{ x.raqam }}</option>{% endfor %}</select>
+    <input type="month" name="oy" value="{{ oy }}"><button>{{ _("Ochish") }}</button></form>
+  <div class="scroll"><table>
+    <tr><th>{{ _("Familiya, ism") }}</th><th>{{ _("O'rtacha baho") }}</th><th>{{ _("Baholar soni") }}</th><th>{{ _("Qoldirilgan darslar") }}</th></tr>
+    {% for s, ort, soni, nb in natija %}<tr><td>{{ s.familiya }} {{ s.ism }}</td><td><b>{{ ort if ort is not none else '—' }}</b></td><td>{{ soni }}</td><td>{{ nb }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">{{ _("Bu guruhda o'quvchi yo'q.") }}</td></tr>{% endfor %}
+  </table></div>
+</div>
+<div class="card"><h2>{{ _("Jurnal to'ldirilishi") }}</h2>
+  {% for t, n in ustozlar %}<div class="kab-qator"><span>{{ t.familiya }} {{ t.ism }} · {{ t.fan }}</span>
+    <span class="badge {{ 'm5' if n else 'mN' }}">{{ n }}</span></div>
+  {% else %}<p class="muted">{{ _("Hozircha o'qituvchi yo'q.") }}</p>{% endfor %}
+</div>
+{% endblock %}
