@@ -2,16 +2,16 @@
 {% block title %}{{ _("Bosh sahifa") }}{% endblock %}
 {% block body %}
 <div class="salom">
-  <div><h1>{{ _("Xush kelibsiz!") }} {{ g.user.ism }} 👋</h1>
+  <div><h1>{{ _("Xush kelibsiz!") }} {{ g.user.ism }}</h1>
     <p>{{ _("Fan") }}: <b>{{ g.user.fan }}</b> · {{ _("Bugungi darslar") }}: <b>{{ darslar|length }}</b></p>
     <a class="btn" href="{{ url_for('grade_groups') }}">{{ _("Baholarni kiritish") }} →</a></div>
-  <span aria-hidden="true">👩‍🏫</span>
+  <span class="fa-solid fa-chalkboard-user" aria-hidden="true"></span>
 </div>
 <div class="kab-sonlar">
-  <a href="{{ url_for('my_timetable') }}">📅 {{ _("Bugungi darslar") }}<b>{{ darslar|length }}</b></a>
-  <a href="{{ url_for('my_groups') }}">👥 {{ _("O'quvchilar") }}<b>{{ jami }}</b></a>
-  <a href="{{ url_for('grade_groups') }}">✏️ {{ _("Shu haftadagi baholar") }}<b>{{ haftalik }}</b></a>
-  <a href="{{ url_for('chat') }}">💬 {{ _("Yangi xabarlar") }}<b>{{ yangi_xabar }}</b></a>
+  <a href="{{ url_for('my_timetable') }}"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> {{ _("Bugungi darslar") }}<b>{{ darslar|length }}</b></a>
+  <a href="{{ url_for('my_groups') }}"><i class="fa-solid fa-users" aria-hidden="true"></i> {{ _("O'quvchilar") }}<b>{{ jami }}</b></a>
+  <a href="{{ url_for('grade_groups') }}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {{ _("Shu haftadagi baholar") }}<b>{{ haftalik }}</b></a>
+  <a href="{{ url_for('chat') }}"><i class="fa-solid fa-comments" aria-hidden="true"></i> {{ _("Yangi xabarlar") }}<b>{{ yangi_xabar }}</b></a>
 </div>
 <div class="kab-toza">
   <div class="card"><h2>{{ _("Bugungi darslar") }}</h2>

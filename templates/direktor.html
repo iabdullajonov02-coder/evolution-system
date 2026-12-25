@@ -3,10 +3,10 @@
 {% block body %}
 {% set sarlavha = "Umumiy ko'rsatkichlar" %}{% include "_dir_bosh.html" %}
 <div class="kab-sonlar">
-  <a href="{{ url_for('director_students', davr=davr) }}">🎓 {{ _("O'quvchilar") }}<b>{{ sana.get('student', 0) }}</b></a>
-  <a href="{{ url_for('director_teachers', davr=davr) }}">👩‍🏫 {{ _("O'qituvchilar") }}<b>{{ sana.get('teacher', 0) }}</b></a>
-  <a href="{{ url_for('director_groups', davr=davr) }}">⭐ {{ _("O'rtacha baho") }}<b>{{ umumiy if umumiy is not none else '—' }}</b></a>
-  <a href="{{ url_for('director_attendance', davr=davr) }}">📅 {{ _("Qoldirilgan darslar") }}<b>{{ nb_jami }}</b></a>
+  <a href="{{ url_for('director_students', davr=davr) }}"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> {{ _("O'quvchilar") }}<b>{{ sana.get('student', 0) }}</b></a>
+  <a href="{{ url_for('director_teachers', davr=davr) }}"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> {{ _("O'qituvchilar") }}<b>{{ sana.get('teacher', 0) }}</b></a>
+  <a href="{{ url_for('director_groups', davr=davr) }}"><i class="fa-solid fa-star" aria-hidden="true"></i> {{ _("O'rtacha baho") }}<b>{{ umumiy if umumiy is not none else '—' }}</b></a>
+  <a href="{{ url_for('director_attendance', davr=davr) }}"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> {{ _("Qoldirilgan darslar") }}<b>{{ nb_jami }}</b></a>
 </div>
 <div class="kab-toza">
   <div class="card"><h2>{{ _("Davomat statistikasi") }}</h2>

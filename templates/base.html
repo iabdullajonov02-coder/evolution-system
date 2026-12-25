@@ -6,8 +6,11 @@
 <title>{% block title %}Kundalik{% endblock %} · {{ _("Texnikum kundaligi") }}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
 {% if g.user %}<link rel="stylesheet" href="{{ url_for('static', filename='kabinet.css', v=5) }}">{% endif %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body{% if g.user %} class="kab"{% endif %}>
+{% set yangi_dizayn = true %}
 {% include "_navbar.html" %}
 {% set kabinet = g.user and not g.user.almashtirsin %}
 {% if kabinet %}<div class="kab-ichi">{% include "_kabinet_menyu.html" %}{% endif %}
@@ -19,5 +22,8 @@
 </main>
 {% if kabinet %}</div>{% endif %}
 {% include "_ui.html" %}
+<link rel="stylesheet" href="{{ url_for('static', filename='glass.css', v=1) }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" defer></script>
+<script src="{{ url_for('static', filename='glass.js', v=1) }}" defer></script>
 </body>
 </html>

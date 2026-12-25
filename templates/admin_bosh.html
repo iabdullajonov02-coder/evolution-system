@@ -3,10 +3,10 @@
 {% block body %}
 <div class="kab-bosh"><h1>{{ _("Administrator paneli") }}</h1><p>{{ g.user.familiya }} {{ g.user.ism }}</p></div>
 <div class="kab-sonlar">
-  <a href="{{ url_for('admin', tab='students') }}">🎓 {{ _("O'quvchilar") }}<b>{{ sana.get('student', 0) }}</b></a>
-  <a href="{{ url_for('admin', tab='teachers') }}">👩‍🏫 {{ _("O'qituvchilar") }}<b>{{ sana.get('teacher', 0) }}</b></a>
-  <a href="{{ url_for('admin', tab='groups') }}">👥 {{ _("Guruhlar") }}<b>{{ guruh_soni }}</b></a>
-  <a href="{{ url_for('users_admin') }}">🔑 {{ _("Administrator") }}<b>{{ sana.get('admin', 0) }}</b></a>
+  <a href="{{ url_for('admin', tab='students') }}"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> {{ _("O'quvchilar") }}<b>{{ sana.get('student', 0) }}</b></a>
+  <a href="{{ url_for('admin', tab='teachers') }}"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> {{ _("O'qituvchilar") }}<b>{{ sana.get('teacher', 0) }}</b></a>
+  <a href="{{ url_for('admin', tab='groups') }}"><i class="fa-solid fa-users" aria-hidden="true"></i> {{ _("Guruhlar") }}<b>{{ guruh_soni }}</b></a>
+  <a href="{{ url_for('users_admin') }}"><i class="fa-solid fa-key" aria-hidden="true"></i> {{ _("Administrator") }}<b>{{ sana.get('admin', 0) }}</b></a>
 </div>
 <div class="card"><h2>{{ _("Tezkor amallar") }}</h2>
   <div class="row">
