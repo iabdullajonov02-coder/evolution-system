@@ -174,3 +174,10 @@ table.te input,table.te textarea{min-width:0;max-width:100%}
 html body .times{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
 html body .times div{flex-wrap:wrap;min-width:0}
 html body .times input:not([type=time]){width:90px}
+
+/* ochiq sahifalar: tepa qismda faqat icon */
+html body.ochiq .nb-logo{font-size:0}
+html body.ochiq .nb-badge{display:none}
+/* kirish, yangiliklar, aloqa: ko'k fon (oq yozuvlar o'qilishi uchun) */
+html body.ochiq:not(.bosh){background:linear-gradient(160deg,#2b7cc7,#0b4a8a) fixed}
+html body.ochiq .nw-card,html body.ochiq .ct{background:rgba(255,255,255,.94)!important}

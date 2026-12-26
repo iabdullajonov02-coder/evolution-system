@@ -11,3 +11,15 @@
   </a>
   {% endfor %}
 </div>
+<div class="nw-tugmalar" hidden>
+  <button type="button" class="arrow" data-yon="-1" aria-label="{{ _('Oldingi') }}">‹</button>
+  <button type="button" class="arrow" data-yon="1" aria-label="{{ _('Keyingi') }}">›</button>
+</div>
+<script>
+(function(){
+  const box=document.currentScript.previousElementSibling, qator=box.previousElementSibling;
+  const tekshir=()=>box.hidden=qator.scrollWidth<=qator.clientWidth+4;
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>qator.scrollBy({left:b.dataset.yon*340}));
+  addEventListener('resize',tekshir); addEventListener('load',tekshir); tekshir();
+})();
+</script>

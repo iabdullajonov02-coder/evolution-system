@@ -1,0 +1,95 @@
+{# Bosh sahifa bloki: faqat banner. Barcha klasslar "bx-" bilan boshlanadi. #}
+{% set video_url = "" %}{# video havolasini shu yerga yozing #}
+{% set m = {
+ 'uz': ["Sizning ta'lim yordamchingiz", "Farzandlaringizning baholari, darslari va o‘qish jarayonini oson va qulay boshqaring.", "Batafsil ma'lumot", "Video ko‘rish", "Video tez orada qo‘shiladi"],
+ 'ru': ["Ваш помощник в учёбе", "Легко и удобно следите за оценками, занятиями и учёбой ваших детей.", "Подробнее", "Смотреть видео", "Видео скоро появится"],
+ 'en': ["Your learning assistant", "Manage your children's grades, lessons and studies easily and conveniently.", "Learn more", "Watch video", "Video coming soon"]
+}[lang] %}
+<style>
+.bx{max-width:1200px;margin:0 auto;padding:20px 16px;color:#0a1f4d;animation:bx-in .5s ease both}
+.bx *{box-sizing:border-box;margin:0;padding:0}
+.bx a{text-decoration:none;color:inherit}
+@keyframes bx-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bx-banner{position:relative;display:grid;grid-template-columns:47% 53%;height:460px;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#061a4a,#0b3796 60%,#1268d6);box-shadow:0 20px 50px rgba(9,44,120,.28)}
+.bx-text{align-self:center;padding:24px 16px 48px 64px;position:relative;z-index:2}
+.bx-text h1{font-size:clamp(26px,3.2vw,40px);line-height:1.18;margin-bottom:16px}
+.bx-text h1 span{display:block;color:#6fd3ff}
+.bx-text p{line-height:1.65;opacity:.9;margin-bottom:26px}
+.bx-btns{display:flex;flex-wrap:wrap;gap:12px}
+.bx-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:30px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+.bx a.bx-btn{color:#fff}
+.bx .bx-main{background:linear-gradient(90deg,#1677ff,#25a5ff);border-color:transparent}
+.bx-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.25)}
+.bx-media{position:relative;min-width:0}
+.bx-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .7s,transform .7s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.bx-slide.on{opacity:1;transform:none}
+.bx-s1{object-position:38% 50%}.bx-s2{object-position:50% 52%}
+.bx-nav{position:absolute;top:50%;margin-top:-21px!important;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(8,30,80,.4);backdrop-filter:blur(8px);color:#fff;font-size:24px;cursor:pointer;z-index:3;transition:background .2s}
+.bx-nav:hover{background:#1677ff}
+.bx-prev{left:12px}.bx-next{right:12px}
+.bx-dots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px;z-index:3}
+.bx-dots button{width:10px;height:10px;border:0;border-radius:6px;background:rgba(255,255,255,.55);cursor:pointer;transition:width .25s}
+.bx-dots button.on{width:28px;background:#fff}
+/* saytdagi glass.css ranglari bannerga ta'sir qilmasligi uchun */
+body .bx .bx-text h1{color:#fff}
+body .bx .bx-text h1 span{color:#6fd3ff}
+body .bx button.bx-btn:not(.bx-main),body .bx .bx-nav{background:rgba(255,255,255,.14);box-shadow:none}
+body .bx .bx-nav:hover{background:#1677ff}
+body .bx .bx-dots button{background:rgba(255,255,255,.55);box-shadow:none;padding:0;min-height:0}
+body .bx .bx-dots button.on{background:#fff}
+@media(max-width:900px){
+ .bx-banner{display:flex;flex-direction:column;height:auto}
+ .bx-media{order:-1;width:100%;aspect-ratio:16/11;max-height:380px}
+ .bx-slide{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+ .bx-text{padding:8px 24px 52px;text-align:center}
+ .bx-btns{justify-content:center}
+ .bx-nav{top:min(34.4vw,190px)}
+}
+@media(max-width:520px){
+ .bx{padding:10px}
+ .bx-banner{border-radius:22px}
+ .bx-text{padding-left:18px;padding-right:18px}
+ .bx-btn{width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.bx,.bx *{animation:none!important;transition:none!important}}
+</style>
+<div class="bx">
+  <section class="bx-banner" id="bxBanner">
+    <div class="bx-text">
+      <h1>Elektron Kundalik <span>— {{ m[0] }}</span></h1>
+      <p>{{ m[1] }}</p>
+      <div class="bx-btns">
+        <a class="bx-btn bx-main" href="#haqida">→ {{ m[2] }}</a>
+        {% if video_url %}<a class="bx-btn" href="{{ video_url }}" target="_blank" rel="noopener">▶ {{ m[3] }}</a>
+        {% else %}<button type="button" class="bx-btn" onclick="this.textContent={{ m[4]|tojson|forceescape }}">▶ {{ m[3] }}</button>{% endif %}
+      </div>
+    </div>
+    <div class="bx-media">
+      <img class="bx-slide bx-s1 on" src="{{ url_for('static', filename='img/banner1.jpg') }}" alt="2-sonli texnikum binosi, noutbuk va kitoblar">
+      <img class="bx-slide bx-s2" src="{{ url_for('static', filename='img/banner2.jpg') }}" alt="Baholar, darslar va davomat">
+    </div>
+    <button type="button" class="bx-nav bx-prev" aria-label="Oldingi slayd">‹</button>
+    <button type="button" class="bx-nav bx-next" aria-label="Keyingi slayd">›</button>
+    <div class="bx-dots"><button type="button" class="on" aria-label="1-slayd"></button><button type="button" aria-label="2-slayd"></button></div>
+  </section>
+
+</div>
+<script>
+(function(){
+  const box=document.getElementById('bxBanner');
+  const s=box.querySelectorAll('.bx-slide'), d=box.querySelectorAll('.bx-dots button');
+  let n=0, timer, x=null;
+  function show(i){
+    n=(i+s.length)%s.length;
+    s.forEach((e,k)=>e.classList.toggle('on',k===n));
+    d.forEach((e,k)=>e.classList.toggle('on',k===n));
+    clearInterval(timer); timer=setInterval(()=>show(n+1),6000);
+  }
+  box.querySelector('.bx-prev').onclick=()=>show(n-1);
+  box.querySelector('.bx-next').onclick=()=>show(n+1);
+  d.forEach((e,k)=>e.onclick=()=>show(k));
+  box.addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
+  box.addEventListener('touchend',e=>{const f=e.changedTouches[0].clientX-x; if(Math.abs(f)>40) show(n+(f<0?1:-1));},{passive:true});
+  show(0);
+})();
+</script>
